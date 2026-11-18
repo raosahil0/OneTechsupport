@@ -168,5 +168,21 @@ export const pageSeo = {
     description: "Client ticket dashboard and system health monitor.",
     canonical: `${siteConfig.url}/dashboard`,
     noIndex: true
+  },
+  privacyPolicy: {
+    title: "Privacy Policy | S'K ONE Tech Support",
+    description:
+      "Review the Privacy Policy for S'K ONE Tech Support. Learn how we collect, protect, and handle your data across our IT support, managed services, and software solutions.",
+    canonical: `${siteConfig.url}/privacy-policy`,
+    keywords:
+      "privacy policy, SK ONE privacy, data protection, IT support privacy terms, GDPR compliance, IT services data security"
+  },
+  termsOfService: {
+    title: "Terms of Service | S'K ONE Tech Support",
+    description:
+      "Read the Terms of Service for S'K ONE Tech Support. Understand the service agreements, SLA commitments, client responsibilities, and legal conditions governing our IT operations.",
+    canonical: `${siteConfig.url}/terms-of-service`,
+    keywords:
+      "terms of service, IT support terms, service level agreement, AMC terms, SK ONE conditions, software contract terms"
   }
 };

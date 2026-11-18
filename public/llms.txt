@@ -24,6 +24,8 @@ SK ONE Tech Support (SKONE) delivers SLA-backed enterprise IT infrastructure man
 - [Contact & IT Assessment](https://skonetechsupport.com/contact): Request free IT assessment or initiate enterprise emergency escalation.
 - [Client Portal](https://skonetechsupport.com/login): Secure client dashboard for ticket tracking and SLA status.
 - [XML Sitemap](https://skonetechsupport.com/sitemap.xml): Complete machine-readable index of public URLs.
+- [Privacy Policy](https://skonetechsupport.com/privacy-policy): Transparent data privacy standards, telemetry policies, and security safeguards.
+- [Terms of Service](https://skonetechsupport.com/terms-of-service): Terms of service, SLA operational standards, and client responsibilities.
 - [Agent Resource Discovery Catalog](https://skonetechsupport.com/.well-known/ai-catalog.json): Machine-readable ARD manifest indexing enterprise capabilities and agent endpoints.
 
 ## Service Level Agreements (SLAs)
