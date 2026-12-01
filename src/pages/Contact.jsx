@@ -328,6 +328,7 @@ const Contact = () => {
                           id="message"
                           name="message"
                           required
+                          maxLength={5000}
                           value={formData.message}
                           onChange={handleChange}
                           rows="5"
@@ -380,6 +381,7 @@ const Contact = () => {
                             type="text"
                             name="name"
                             required
+                            maxLength={120}
                             value={formData.name}
                             onChange={handleChange}
                             placeholder="John Doe"
@@ -397,6 +399,7 @@ const Contact = () => {
                               type="email"
                               name="email"
                               required
+                              maxLength={254}
                               value={formData.email}
                               onChange={handleChange}
                               placeholder="name@company.com"
@@ -412,6 +415,7 @@ const Contact = () => {
                               id="phone"
                               type="tel"
                               name="phone"
+                              maxLength={30}
                               value={formData.phone}
                               onChange={handleChange}
                               placeholder="+91 9999999999"

@@ -75,9 +75,9 @@ const Dashboard = () => {
       return;
     }
 
-    // File type check: only allow images and PDFs
+    // File type check: require both MIME type and extension to match allowed images/PDFs
     const fileExt = selectedFile.name.split('.').pop()?.toLowerCase();
-    if (!ALLOWED_FILE_TYPES.includes(selectedFile.type) && !ALLOWED_EXTENSIONS.includes(fileExt)) {
+    if (!ALLOWED_FILE_TYPES.includes(selectedFile.type) || !ALLOWED_EXTENSIONS.includes(fileExt)) {
       setFormError("Only images (JPG, PNG, GIF, WebP) and PDFs are allowed.");
       setAttachment(null);
       setFileInputKey(Date.now());
@@ -351,6 +351,7 @@ const Dashboard = () => {
                 id="ticket-title"
                 type="text"
                 required
+                maxLength={150}
                 value={ticketTitle}
                 onChange={(e) => setTicketTitle(e.target.value)}
                 placeholder="e.g. Local network downtime in server A"
@@ -366,6 +367,7 @@ const Dashboard = () => {
                 id="ticket-desc"
                 rows={4}
                 required
+                maxLength={5000}
                 value={ticketDescription}
                 onChange={(e) => setTicketDescription(e.target.value)}
                 placeholder="Explain the technical problem, software versions, error messages..."
@@ -397,7 +399,7 @@ const Dashboard = () => {
                     </label>
                     <p className="pl-1">or drag and drop</p>
                   </div>
-                  <p className="text-xs text-gray-400">PDF, PNG, JPG, ZIP up to 2MB</p>
+                  <p className="text-xs text-gray-400">PDF, PNG, JPG, GIF, WebP up to 2MB</p>
                   {attachment && (
                     <div className="mt-2 text-xs font-semibold text-slate-800 flex items-center justify-center gap-1.5">
                       <Paperclip className="w-3.5 h-3.5 text-brand-blue" />

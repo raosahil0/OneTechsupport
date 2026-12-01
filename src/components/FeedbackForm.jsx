@@ -166,6 +166,7 @@ const FeedbackForm = ({ onFeedbackSubmitted }) => {
             id="feedback-name"
             type="text"
             name="name"
+            maxLength={120}
             value={formData.name}
             onChange={handleChange}
             placeholder="e.g. Sarah Jenkins"
@@ -187,6 +188,7 @@ const FeedbackForm = ({ onFeedbackSubmitted }) => {
           <textarea
             id="feedback-message"
             name="message"
+            maxLength={2000}
             value={formData.message}
             onChange={handleChange}
             placeholder="Describe the service quality, response speed, or cloud reliability you experienced..."

@@ -12,37 +12,37 @@
 CREATE TABLE IF NOT EXISTS contacts (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
-  name text NOT NULL,
-  email text NOT NULL,
-  phone text,
-  "inquiryType" text NOT NULL,
-  message text NOT NULL
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 120),
+  email text NOT NULL CHECK (char_length(email) <= 254 AND email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  phone text CHECK (phone IS NULL OR char_length(phone) <= 30),
+  "inquiryType" text NOT NULL CHECK (char_length("inquiryType") BETWEEN 1 AND 60),
+  message text NOT NULL CHECK (char_length(message) BETWEEN 1 AND 5000)
 );
 
 CREATE TABLE IF NOT EXISTS feedbacks (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
-  name text NOT NULL,
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 120),
   rating numeric NOT NULL CHECK (rating >= 1 AND rating <= 5),
-  message text NOT NULL
+  message text NOT NULL CHECK (char_length(message) BETWEEN 1 AND 2000)
 );
 
 CREATE TABLE IF NOT EXISTS leads (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
-  email text NOT NULL,
-  source text DEFAULT 'website'::text NOT NULL
+  email text NOT NULL CHECK (char_length(email) <= 254 AND email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  source text DEFAULT 'website'::text NOT NULL CHECK (char_length(source) <= 60)
 );
 
 CREATE TABLE IF NOT EXISTS tickets (
   ticket_id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   client_id uuid REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
-  client_email text NOT NULL,
-  title text NOT NULL,
-  description text NOT NULL,
-  status text DEFAULT 'Open' NOT NULL,
-  attachment_url text,
-  attachment_name text,
+  client_email text NOT NULL CHECK (char_length(client_email) <= 254),
+  title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 150),
+  description text NOT NULL CHECK (char_length(description) BETWEEN 1 AND 5000),
+  status text DEFAULT 'Open' NOT NULL CHECK (status IN ('Open', 'In Progress', 'Resolved', 'Closed')),
+  attachment_url text CHECK (attachment_url IS NULL OR char_length(attachment_url) <= 500),
+  attachment_name text CHECK (attachment_name IS NULL OR char_length(attachment_name) <= 255),
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
@@ -177,10 +177,13 @@ CREATE POLICY "Admin delete leads"
 -- -------------------------------------------------------------
 -- 8. SECURE Policies — Tickets
 -- -------------------------------------------------------------
--- Authenticated clients can INSERT their own tickets
+-- Authenticated clients can INSERT their own tickets (with email verified against JWT)
 CREATE POLICY "Auth insert own tickets"
   ON tickets FOR INSERT TO authenticated
-  WITH CHECK (auth.uid() = client_id);
+  WITH CHECK (
+    auth.uid() = client_id
+    AND lower(client_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
 
 -- Authenticated clients can read their OWN tickets, and Admins can read ALL tickets
 CREATE POLICY "Auth read tickets"
@@ -192,6 +195,12 @@ CREATE POLICY "Admin update tickets"
   ON tickets FOR UPDATE TO authenticated
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
+
+-- Authenticated Admin can DELETE tickets
+DROP POLICY IF EXISTS "Admin delete tickets" ON tickets;
+CREATE POLICY "Admin delete tickets"
+  ON tickets FOR DELETE TO authenticated
+  USING (public.is_admin());
 
 -- -------------------------------------------------------------
 -- 9. SECURE Policies — Storage (ticket-attachments bucket)

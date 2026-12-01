@@ -29,16 +29,16 @@ const ReCaptcha = forwardRef(({ onVerify, onExpire, className = "" }, ref) => {
           console.warn("reCAPTCHA reset warning:", e);
         }
       }
-      if (!siteKey && onVerify) {
+      if (!siteKey && import.meta.env.DEV && onVerify) {
         onVerify("demo_recaptcha_verified");
       }
     },
   }));
 
   useEffect(() => {
-    // If no site key is configured, fallback to verified demo state
+    // Only allow demo bypass in local development; never in production
     if (!siteKey) {
-      if (onVerify) {
+      if (import.meta.env.DEV && onVerify) {
         onVerify("demo_recaptcha_verified");
       }
       return;
@@ -105,13 +105,21 @@ const ReCaptcha = forwardRef(({ onVerify, onExpire, className = "" }, ref) => {
     };
   }, [siteKey, onVerify, onExpire]);
 
-  // Dev / Demo mode banner if no API key is in .env
+  // Dev mode banner if no API key is in .env; show error in production
   if (!siteKey) {
+    if (!import.meta.env.DEV) {
+      return (
+        <div className={`flex items-center gap-2 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200 ${className}`}>
+          <ShieldAlert className="w-4 h-4 text-amber-600 flex-shrink-0" />
+          <span>reCAPTCHA site key is not configured.</span>
+        </div>
+      );
+    }
     return (
       <div className={`flex items-center gap-2 p-2.5 rounded-xl border border-brand-blue/20 bg-blue-50/50 text-brand-dark text-xs ${className}`}>
         <ShieldCheck className="w-4 h-4 text-brand-blue flex-shrink-0" />
         <span className="text-gray-600">
-          Spam Protection Active <span className="text-brand-blue font-semibold">(reCAPTCHA Ready)</span>
+          Spam Protection Active <span className="text-brand-blue font-semibold">(Dev Mode)</span>
         </span>
       </div>
     );

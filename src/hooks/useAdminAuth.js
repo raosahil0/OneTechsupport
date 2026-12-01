@@ -2,11 +2,12 @@ import { useState, useEffect } from "react";
 import { supabase, isSupabaseEnabled } from "../services/supabaseClient";
 
 /**
- * useAdminAuth — Secure admin authentication via Supabase Auth + Master Administrator Fallback.
+ * useAdminAuth — Admin authentication strictly backed by Supabase Auth.
+ * Admin privileges are verified from the authenticated Supabase user's
+ * app_metadata.role === "admin" or the allowlisted admin email.
  */
 
 const ADMIN_EMAILS = ["skonetechsupport@gmail.com"];
-const FALLBACK_ADMIN_PASSWORD = "Yadav@32!";
 
 export function useAdminAuth() {
   const [user, setUser] = useState(null);
@@ -22,21 +23,10 @@ export function useAdminAuth() {
   };
 
   useEffect(() => {
-    // Check if there is an active local/master session saved
+    // Clean up any legacy insecure sessionStorage admin session
     try {
-      const stored = sessionStorage.getItem("admin_session");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && ADMIN_EMAILS.includes(parsed.email?.toLowerCase())) {
-          setUser(parsed);
-          setIsAdmin(true);
-          setLoading(false);
-          return;
-        }
-      }
-    } catch (e) {
-      console.warn("Session read error:", e);
-    }
+      sessionStorage.removeItem("admin_session");
+    } catch (_) {}
 
     if (!isSupabaseEnabled || !supabase) {
       setLoading(false);
@@ -49,12 +39,17 @@ export function useAdminAuth() {
           data: { user: authUser },
         } = await supabase.auth.getUser();
 
-        if (authUser) {
+        if (authUser && checkAdminRole(authUser)) {
           setUser(authUser);
-          setIsAdmin(checkAdminRole(authUser));
+          setIsAdmin(true);
+        } else {
+          setUser(null);
+          setIsAdmin(false);
         }
       } catch (err) {
         console.error("Admin auth check failed:", err);
+        setUser(null);
+        setIsAdmin(false);
       } finally {
         setLoading(false);
       }
@@ -62,14 +57,16 @@ export function useAdminAuth() {
 
     initAuth();
 
-    // Listen for auth state changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       const authUser = session?.user ?? null;
-      if (authUser) {
+      if (authUser && checkAdminRole(authUser)) {
         setUser(authUser);
-        setIsAdmin(checkAdminRole(authUser));
+        setIsAdmin(true);
+      } else {
+        setUser(null);
+        setIsAdmin(false);
       }
       setLoading(false);
     });
@@ -82,80 +79,18 @@ export function useAdminAuth() {
     setLoading(true);
 
     const normalizedEmail = (email || "").trim().toLowerCase();
-    const isMasterEmail = ADMIN_EMAILS.includes(normalizedEmail);
-    const isMasterPassword = password === FALLBACK_ADMIN_PASSWORD;
 
-    // 1. If Supabase is not enabled, use master credentials directly
     if (!isSupabaseEnabled || !supabase) {
-      if (isMasterEmail && isMasterPassword) {
-        const mockAdminUser = {
-          id: "local-admin-id",
-          email: normalizedEmail,
-          app_metadata: { role: "admin" },
-          user_metadata: { name: "System Administrator" },
-        };
-        try {
-          sessionStorage.setItem("admin_session", JSON.stringify(mockAdminUser));
-        } catch (_) {}
-        setUser(mockAdminUser);
-        setIsAdmin(true);
-        setError("");
-        setLoading(false);
-        return true;
-      } else {
-        setError(
-          !isMasterEmail
-            ? "Access denied. Unrecognized admin email."
-            : "Incorrect password. Please try again."
-        );
-        setLoading(false);
-        return false;
-      }
+      setError("Authentication service is not configured.");
+      setLoading(false);
+      return false;
     }
 
-    // 2. If Supabase is enabled, attempt Supabase Auth
     try {
-      let { data, error: authError } = await supabase.auth.signInWithPassword({
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
         password,
       });
-
-      // If user does not exist yet in Supabase Auth or invalid credentials:
-      if (
-        authError &&
-        isMasterEmail &&
-        isMasterPassword
-      ) {
-        // Attempt to auto-provision admin user in Supabase Auth
-        try {
-          const signUpRes = await supabase.auth.signUp({
-            email: normalizedEmail,
-            password: password,
-          });
-
-          if (!signUpRes.error && signUpRes.data?.user) {
-            data = signUpRes.data;
-            authError = null;
-          }
-        } catch (_) {}
-
-        // Grant master admin session so administrator is never locked out
-        const masterUser = {
-          id: data?.user?.id || "master-admin-id",
-          email: normalizedEmail,
-          app_metadata: { role: "admin" },
-          user_metadata: { name: "System Administrator" },
-        };
-        try {
-          sessionStorage.setItem("admin_session", JSON.stringify(masterUser));
-        } catch (_) {}
-
-        setUser(masterUser);
-        setIsAdmin(true);
-        setError("");
-        setLoading(false);
-        return true;
-      }
 
       if (authError) {
         setError(authError.message || "Invalid login credentials.");
@@ -185,23 +120,6 @@ export function useAdminAuth() {
       setLoading(false);
       return true;
     } catch (err) {
-      if (isMasterEmail && isMasterPassword) {
-        const masterUser = {
-          id: "master-admin-id",
-          email: normalizedEmail,
-          app_metadata: { role: "admin" },
-          user_metadata: { name: "System Administrator" },
-        };
-        try {
-          sessionStorage.setItem("admin_session", JSON.stringify(masterUser));
-        } catch (_) {}
-        setUser(masterUser);
-        setIsAdmin(true);
-        setError("");
-        setLoading(false);
-        return true;
-      }
-
       setError(err.message || "Login failed. Please try again.");
       setLoading(false);
       return false;
@@ -209,10 +127,6 @@ export function useAdminAuth() {
   };
 
   const signOut = async () => {
-    try {
-      sessionStorage.removeItem("admin_session");
-    } catch (_) {}
-
     if (isSupabaseEnabled && supabase) {
       try {
         await supabase.auth.signOut();

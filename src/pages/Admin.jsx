@@ -18,7 +18,6 @@ import {
 import {
   supabase,
   isSupabaseEnabled,
-  saveCustomSupabaseConfig,
 } from "../services/supabaseClient";
 import {
   Mail,
@@ -79,16 +78,6 @@ const Admin = () => {
   const [emailSubject, setEmailSubject] = useState("");
   const [emailBody, setEmailBody] = useState("");
   const [copiedText, setCopiedText] = useState("");
-
-  // Supabase Connection Modal
-  const [supabaseModalOpen, setSupabaseModalOpen] = useState(false);
-  const [customUrl, setCustomUrl] = useState(
-    localStorage.getItem("custom_supabase_url") || ""
-  );
-  const [customKey, setCustomKey] = useState(
-    localStorage.getItem("custom_supabase_anon_key") || ""
-  );
-  const [supabaseSavedMsg, setSupabaseSavedMsg] = useState("");
 
   // Delete confirmation
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -207,16 +196,6 @@ const Admin = () => {
     }
   };
 
-  // ─── SAVE CUSTOM SUPABASE REAL-TIME CONFIGURATION ──────────────────────────
-  const handleSaveSupabaseConfig = (e) => {
-    e.preventDefault();
-    saveCustomSupabaseConfig(customUrl, customKey);
-    setSupabaseSavedMsg("Configuration saved! Reloading real-time connection...");
-    setTimeout(() => {
-      window.location.reload();
-    }, 1200);
-  };
-
   // ─── COPY TO CLIPBOARD ───────────────────────────────────────────────────
   const copyToClipboard = (text, type) => {
     navigator.clipboard.writeText(text).then(() => {
@@ -225,7 +204,13 @@ const Admin = () => {
     });
   };
 
-  // ─── CSV EXPORTER ──────────────────────────────────────────────────────────
+  // ─── CSV EXPORTER (Formula-Injection Safe) ────────────────────────────────
+  const escapeCsvCell = (value) => {
+    const str = String(value ?? "");
+    const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
+
   const handleExportCSV = () => {
     let dataToExport = [];
     let headers = [];
@@ -259,39 +244,44 @@ const Admin = () => {
       let row = [];
       if (activeTab === "inquiries") {
         row = [
-          item.id,
-          `"${(item.name || "").replace(/"/g, '""')}"`,
-          item.email,
-          item.phone || "",
-          item.inquiryType || "",
-          `"${(item.message || "").replace(/"/g, '""')}"`,
-          item.created_at,
+          escapeCsvCell(item.id),
+          escapeCsvCell(item.name),
+          escapeCsvCell(item.email),
+          escapeCsvCell(item.phone),
+          escapeCsvCell(item.inquiryType),
+          escapeCsvCell(item.message),
+          escapeCsvCell(item.created_at),
         ];
       } else if (activeTab === "reviews") {
         row = [
-          item.id,
-          `"${(item.name || "").replace(/"/g, '""')}"`,
-          item.rating,
-          `"${(item.message || "").replace(/"/g, '""')}"`,
-          item.created_at,
+          escapeCsvCell(item.id),
+          escapeCsvCell(item.name),
+          escapeCsvCell(item.rating),
+          escapeCsvCell(item.message),
+          escapeCsvCell(item.created_at),
         ];
       } else if (activeTab === "leads") {
-        row = [item.id, item.email, item.source, item.created_at];
+        row = [
+          escapeCsvCell(item.id),
+          escapeCsvCell(item.email),
+          escapeCsvCell(item.source),
+          escapeCsvCell(item.created_at),
+        ];
       } else if (activeTab === "tickets") {
         row = [
-          item.ticket_id || item.id,
-          item.client_email,
-          `"${(item.title || "").replace(/"/g, '""')}"`,
-          `"${(item.description || "").replace(/"/g, '""')}"`,
-          item.status,
-          item.created_at,
+          escapeCsvCell(item.ticket_id || item.id),
+          escapeCsvCell(item.client_email),
+          escapeCsvCell(item.title),
+          escapeCsvCell(item.description),
+          escapeCsvCell(item.status),
+          escapeCsvCell(item.created_at),
         ];
       } else if (activeTab === "accounts") {
         row = [
-          item.id,
-          `"${(item.name || "").replace(/"/g, '""')}"`,
-          item.email,
-          item.created_at,
+          escapeCsvCell(item.id),
+          escapeCsvCell(item.name),
+          escapeCsvCell(item.email),
+          escapeCsvCell(item.created_at),
         ];
       }
       csvRows.push(row.join(","));
@@ -594,14 +584,10 @@ const Admin = () => {
                     Supabase PostgreSQL Live
                   </span>
                 ) : (
-                  <button
-                    onClick={() => setSupabaseModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full border border-slate-300 transition-colors cursor-pointer"
-                    title="Click to connect Supabase Cloud URL & Key"
-                  >
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-300">
                     <Settings className="w-3.5 h-3.5 text-slate-500" />
-                    Browser Real-Time Sync (Configure Supabase)
-                  </button>
+                    Local Browser Sync
+                  </span>
                 )}
               </div>
 
@@ -618,15 +604,6 @@ const Admin = () => {
 
             {/* Quick Action Toolbar */}
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto">
-              {/* Connect Supabase Cloud Button */}
-              <button
-                onClick={() => setSupabaseModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer text-center"
-                title="Connect or configure live Supabase database"
-              >
-                <Database className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                <span className="truncate">{isSupabaseEnabled ? "DB Config" : "Connect DB"}</span>
-              </button>
 
               {/* Refresh Button */}
               <button
@@ -1386,81 +1363,6 @@ const Admin = () => {
           </button>
         </div>
       </div>
-
-      {/* ⚙️ SUPABASE CLOUD DATABASE CONFIGURATION MODAL */}
-      {supabaseModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all duration-300">
-          <div className="max-w-xl w-full rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-200 bg-white text-slate-900 animate-scaleIn">
-            <div className="flex justify-between items-center pb-4 border-b border-slate-200 mb-6">
-              <h3 className="text-xl font-black flex items-center gap-2.5 text-slate-900">
-                <Database className="w-5 h-5 text-brand-blue" />
-                Connect Supabase Live Cloud
-              </h3>
-              <button
-                onClick={() => setSupabaseModalOpen(false)}
-                className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-600 mb-5 leading-relaxed">
-              To connect your real-time cloud PostgreSQL database, paste your Supabase Project URL and Public Anon Key below. Alternatively, configure <code className="bg-slate-100 px-1 py-0.5 rounded text-brand-blue">VITE_SUPABASE_URL</code> in your <code className="bg-slate-100 px-1 py-0.5 rounded">.env</code> file.
-            </p>
-
-            <form onSubmit={handleSaveSupabaseConfig} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Supabase Project URL
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://xyzcompany.supabase.co"
-                  value={customUrl}
-                  onChange={(e) => setCustomUrl(e.target.value)}
-                  className="w-full p-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-slate-900 focus:border-brand-blue focus:outline-none text-xs font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Supabase Anon Public Key
-                </label>
-                <input
-                  type="text"
-                  placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                  value={customKey}
-                  onChange={(e) => setCustomKey(e.target.value)}
-                  className="w-full p-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-slate-900 focus:border-brand-blue focus:outline-none text-xs font-mono"
-                />
-              </div>
-
-              {supabaseSavedMsg && (
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-600" />
-                  {supabaseSavedMsg}
-                </div>
-              )}
-
-              <div className="flex gap-3 justify-end pt-4 border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setSupabaseModalOpen(false)}
-                  className="px-5 py-2.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-blue hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand-blue/20 cursor-pointer"
-                >
-                  Save & Connect Live
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* ✉️ QUICK REPLY COMPOSER MODAL (LIGHT THEME) */}
       {replyModalOpen && selectedInquiry && (

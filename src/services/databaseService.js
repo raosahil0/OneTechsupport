@@ -8,7 +8,7 @@ const _throwIfError = (error) => {
 
   if (msg.includes("row-level security") || msg.includes("RLS")) {
     throw new Error(
-      "Permission denied by Supabase RLS. Make sure public INSERT/SELECT/DELETE policies are enabled."
+      "Permission denied by Supabase RLS. Please ensure you are signed in with the required permissions."
     );
   }
   if (msg.includes("Invalid API key") || msg.includes("apikey")) {
@@ -227,8 +227,60 @@ export const deleteLead = async (id) => {
 
 // ─── Tickets ──────────────────────────────────────────────────────────────────
 
+const ALLOWED_ATTACHMENT_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "application/pdf",
+];
+const ALLOWED_ATTACHMENT_EXTS = ["jpg", "jpeg", "png", "gif", "webp", "pdf"];
+const MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024;
+
+const _resolveTicketAttachmentUrls = async (tickets) => {
+  if (!Array.isArray(tickets) || tickets.length === 0 || !isSupabaseEnabled || !supabase) {
+    return tickets;
+  }
+
+  return Promise.all(
+    tickets.map(async (t) => {
+      if (!t.attachment_url) return t;
+      let path = t.attachment_url;
+      const publicMarker = "/storage/v1/object/public/ticket-attachments/";
+      if (path.includes(publicMarker)) {
+        path = path.split(publicMarker)[1];
+      } else if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) {
+        return t;
+      }
+
+      try {
+        const { data, error } = await supabase.storage
+          .from("ticket-attachments")
+          .createSignedUrl(path, 3600);
+        if (!error && data?.signedUrl) {
+          return { ...t, attachment_url: data.signedUrl };
+        }
+      } catch (_) {}
+      return t;
+    })
+  );
+};
+
 export const saveTicket = async (ticket, file = null) => {
+  if (file) {
+    const fileExt = file.name.split(".").pop()?.toLowerCase();
+    if (!ALLOWED_ATTACHMENT_TYPES.includes(file.type) || !ALLOWED_ATTACHMENT_EXTS.includes(fileExt)) {
+      throw new Error("Only valid images (JPG, PNG, GIF, WebP) and PDFs are allowed.");
+    }
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      throw new Error("Attachment exceeds 2MB size limit.");
+    }
+  }
+
   if (!isSupabaseEnabled) {
+    if (import.meta.env?.PROD) {
+      throw new Error("Database service is not configured.");
+    }
     console.warn("Supabase not configured — saving ticket to localStorage.");
     try {
       const tickets = JSON.parse(localStorage.getItem("tickets") || "[]");
@@ -257,7 +309,7 @@ export const saveTicket = async (ticket, file = null) => {
         client_email: ticket.clientEmail,
         title: ticket.title,
         description: ticket.description,
-        status: ticket.status || "Open",
+        status: "Open",
         attachment_url: attachmentUrl,
         attachment_name: attachmentName,
         created_at: new Date().toISOString(),
@@ -271,26 +323,27 @@ export const saveTicket = async (ticket, file = null) => {
     }
   }
 
-  let attachmentUrl = null;
+  const { data: { user: authUser }, error: userErr } = await supabase.auth.getUser();
+  if (userErr || !authUser) {
+    throw new Error("You must be signed in to submit a support ticket.");
+  }
+
+  let attachmentPath = null;
   let attachmentName = null;
 
   if (file) {
     try {
-      const fileExt = file.name.split(".").pop();
+      const fileExt = file.name.split(".").pop()?.toLowerCase();
       const fileName = `${Math.random().toString(36).substring(2, 11)}_${Date.now()}.${fileExt}`;
-      const filePath = `${ticket.clientId}/${fileName}`;
+      const filePath = `${authUser.id}/${fileName}`;
 
-      const { data: uploadData, error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from("ticket-attachments")
         .upload(filePath, file);
 
       if (uploadError) throw uploadError;
 
-      const { data: publicUrlData } = supabase.storage
-        .from("ticket-attachments")
-        .getPublicUrl(filePath);
-
-      attachmentUrl = publicUrlData.publicUrl;
+      attachmentPath = filePath;
       attachmentName = file.name;
     } catch (uploadErr) {
       console.error("Supabase Storage upload error:", uploadErr);
@@ -299,12 +352,12 @@ export const saveTicket = async (ticket, file = null) => {
   }
 
   const payload = {
-    client_id: ticket.clientId,
-    client_email: ticket.clientEmail,
+    client_id: authUser.id,
+    client_email: authUser.email,
     title: ticket.title,
     description: ticket.description,
-    status: ticket.status || "Open",
-    attachment_url: attachmentUrl,
+    status: "Open",
+    attachment_url: attachmentPath,
     attachment_name: attachmentName,
   };
 
@@ -314,7 +367,7 @@ export const saveTicket = async (ticket, file = null) => {
     .select();
 
   _throwIfError(error);
-  return data;
+  return await _resolveTicketAttachmentUrls(data);
 };
 
 export const getTicketsForClient = async (clientId) => {
@@ -337,25 +390,44 @@ export const getTicketsForClient = async (clientId) => {
     .order("created_at", { ascending: false });
 
   _throwIfError(error);
-  return data;
+  return await _resolveTicketAttachmentUrls(data);
 };
 
 // ─── Authentication Helpers ───────────────────────────────────────────────────
 
-// Native Web Crypto password hashing for demo fallback (never store plaintext)
+// Native Web Crypto PBKDF2 password hashing for local dev fallback (never store plaintext)
 const _hashPassword = async (password, salt) => {
-  if (typeof crypto !== "undefined" && crypto.subtle) {
-    const enc = new TextEncoder();
-    const data = enc.encode(`${salt}:${password}`);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (typeof crypto === "undefined" || !crypto.subtle) {
+    throw new Error("Secure Web Crypto API is required.");
   }
-  return btoa(`${salt}:${password}`);
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+  const derivedBits = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: enc.encode(salt),
+      iterations: 100000,
+      hash: "SHA-256",
+    },
+    keyMaterial,
+    256
+  );
+  return Array.from(new Uint8Array(derivedBits))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 };
 
 export const signUpClient = async (email, password) => {
   if (!isSupabaseEnabled) {
+    if (import.meta.env?.PROD) {
+      return { data: { user: null }, error: { message: "Authentication service is not configured." } };
+    }
     try {
       const users = JSON.parse(localStorage.getItem("demo_users") || "[]");
       if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
@@ -385,6 +457,9 @@ export const signUpClient = async (email, password) => {
 
 export const signInClient = async (email, password) => {
   if (!isSupabaseEnabled) {
+    if (import.meta.env?.PROD) {
+      return { data: { user: null }, error: { message: "Authentication service is not configured." } };
+    }
     try {
       const users = JSON.parse(localStorage.getItem("demo_users") || "[]");
       const user = users.find(
@@ -435,6 +510,7 @@ export const signOutClient = async () => {
 
 export const getCurrentClient = async () => {
   if (!isSupabaseEnabled) {
+    if (import.meta.env?.PROD) return null;
     try {
       const session = localStorage.getItem("demo_session");
       return session ? JSON.parse(session) : null;
@@ -471,7 +547,7 @@ export const getAllTickets = async () => {
     .order("created_at", { ascending: false });
 
   _throwIfError(error);
-  return data;
+  return await _resolveTicketAttachmentUrls(data);
 };
 
 export const updateTicketStatus = async (ticketId, status) => {
