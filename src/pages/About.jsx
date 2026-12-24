@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import {
   Award, Users, MapPin, Target, Eye, Shield, Sparkles,
-  MessageSquare, Calendar, Globe, Briefcase, Network
+  MessageSquare, Calendar
 } from "lucide-react";
 import SEO from "../components/SEO";
 import { pageSeo } from "../seo/pageSeo";
@@ -45,11 +45,11 @@ const About = () => {
 
       {/* Metrics Section */}
       <section className="px-6 max-w-6xl mx-auto -mt-10 relative z-20">
-        <div className="bg-white border border-gray-150 rounded-3xl shadow-sm p-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div className="bg-white border border-gray-200 rounded-3xl shadow-sm p-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           {[
             { icon: Users, val: "50+", label: "Active Partners", bg: "bg-blue-50 text-brand-blue" },
             { icon: Award, val: "120+", label: "Projects Delivered", bg: "bg-teal-50 text-teal-600" },
-            { icon: Shield, val: "99.9%", label: "SLA Compliance", bg: "bg-indigo-50 text-indigo-650" },
+            { icon: Shield, val: "99.9%", label: "SLA Compliance", bg: "bg-indigo-50 text-indigo-600" },
             { icon: MapPin, val: "6+", label: "Strategic Hubs", bg: "bg-orange-50 text-orange-600" }
           ].map((item, idx) => (
             <div key={idx} className="flex flex-col items-center p-4">
@@ -69,13 +69,13 @@ const About = () => {
           initial={{ opacity: 0, x: -20 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
-          className="bg-white border border-gray-150 p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow"
+          className="bg-white border border-gray-200 p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow"
         >
           <div className="inline-flex p-3 rounded-xl bg-brand-blue/10 text-brand-blue mb-4">
             <Target className="w-6 h-6" />
           </div>
           <h3 className="text-xl font-bold mb-3 text-slate-900">Our Mission</h3>
-          <p className="text-slate-650 text-xs md:text-sm leading-relaxed">
+          <p className="text-slate-600 text-xs md:text-sm leading-relaxed">
             To architect secure, resilient, and highly scalable IT infrastructures that enable modern enterprises to focus entirely on growth. We believe technology should drive business velocity, never impede it.
           </p>
         </motion.div>
@@ -84,13 +84,13 @@ const About = () => {
           initial={{ opacity: 0, x: 20 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
-          className="bg-white border border-gray-150 p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow"
+          className="bg-white border border-gray-200 p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow"
         >
           <div className="inline-flex p-3 rounded-xl bg-brand-blue/10 text-brand-blue mb-4">
             <Eye className="w-6 h-6" />
           </div>
           <h3 className="text-xl font-bold mb-3 text-slate-900">Our Vision</h3>
-          <p className="text-slate-655 text-xs md:text-sm leading-relaxed">
+          <p className="text-slate-600 text-xs md:text-sm leading-relaxed">
             To establish a unified operations ecosystem matching enterprise systems demands with thoroughly vetted tech personnel and zero-trust engineering standards across global client portals.
           </p>
         </motion.div>
@@ -126,7 +126,7 @@ const About = () => {
                   <val.icon className="w-5.5 h-5.5" />
                 </div>
                 <h4 className="font-bold text-sm text-slate-200 mb-1.5">{val.title}</h4>
-                <p className="text-slate-450 text-xs leading-relaxed">{val.desc}</p>
+                <p className="text-slate-400 text-xs leading-relaxed">{val.desc}</p>
               </div>
             ))}
           </div>
@@ -234,7 +234,7 @@ const About = () => {
             { name: "Technical Lead", role: "Engineering & Cloud Architecture", init: "TL", desc: "Oversees cloud architectures deployments, container configurations, and cybersecurity." },
             { name: "Talent Specialist", role: "Technical Staffing & Recruitment", init: "TS", desc: "Manages developer sourcing arrays, code assessments, and client placement matrices." }
           ].map((t, idx) => (
-            <div key={idx} className="bg-white border border-gray-150 hover:border-brand-blue/30 p-8 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col justify-between hover:-translate-y-1">
+            <div key={idx} className="bg-white border border-gray-200 hover:border-brand-blue/30 p-8 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col justify-between hover:-translate-y-1">
               <div>
                 <div className="w-16 h-16 bg-gradient-to-tr from-brand-blue to-indigo-600 text-white rounded-2xl mx-auto mb-5 flex items-center justify-center text-lg font-black shadow-lg shadow-brand-blue/20 group-hover:scale-105 transition-transform duration-300">
                   {t.init}

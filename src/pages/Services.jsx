@@ -211,7 +211,7 @@ const Services = () => {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.3 }}
-                  className="bg-white border border-gray-150 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group"
+                  className="bg-white border border-gray-200 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group"
                 >
                   {/* Service Image banner with guaranteed fallback */}
                   <div className="relative overflow-hidden h-48 w-full bg-slate-950">
@@ -270,7 +270,7 @@ const Services = () => {
                                 {svc.techs.map((tech, idx) => (
                                   <span 
                                     key={idx}
-                                    className="px-2.5 py-1 bg-slate-50 border border-slate-200 text-slate-650 font-bold rounded-lg text-[9px]"
+                                    className="px-2.5 py-1 bg-slate-50 border border-slate-200 text-slate-600 font-bold rounded-lg text-[9px]"
                                   >
                                     {tech}
                                   </span>
@@ -429,10 +429,11 @@ const Services = () => {
             return (
               <div 
                 key={idx} 
-                className="bg-white border border-gray-150 rounded-2xl shadow-sm overflow-hidden"
+                className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden"
               >
                 <button
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
                   className="w-full px-6 py-5 flex items-center justify-between text-left font-bold text-slate-900 text-sm md:text-base hover:text-brand-blue transition-colors cursor-pointer"
                 >
                   <span>{faq.q}</span>

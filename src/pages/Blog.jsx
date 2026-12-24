@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Search, Calendar, User, ArrowRight, BookOpen, Clock, Tag, X, ExternalLink, Share2, Sparkles } from "lucide-react";
+import { Search, Calendar, ArrowRight, BookOpen, Clock, Tag, X, ExternalLink, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import SEO from "../components/SEO";
 import { BLOG_POSTS } from "../data/blogArticles";
@@ -16,6 +16,15 @@ const Blog = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedTag, setSelectedTag] = useState(null);
   const [quickReadPost, setQuickReadPost] = useState(null);
+
+  useEffect(() => {
+    if (!quickReadPost) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setQuickReadPost(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [quickReadPost]);
 
   // Filters logic
   const filteredPosts = BLOG_POSTS.filter((post) => {
@@ -76,7 +85,7 @@ const Blog = () => {
                 className={`px-4.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeCategory === cat && !selectedTag
                     ? "bg-brand-blue text-white shadow-sm"
-                    : "text-slate-600 hover:text-slate-900 bg-slate-50 border border-slate-100 hover:border-slate-350"
+                    : "text-slate-600 hover:text-slate-900 bg-slate-50 border border-slate-100 hover:border-slate-300"
                 }`}
               >
                 {cat}
@@ -108,7 +117,8 @@ const Blog = () => {
               <Tag className="w-3 h-3" />
               {selectedTag}
               <button 
-                onClick={() => setSelectedTag(null)} 
+                onClick={() => setSelectedTag(null)}
+                aria-label="Clear tag filter"
                 className="hover:text-red-200 font-extrabold cursor-pointer ml-1 text-[10px]"
               >
                 ✕
@@ -128,7 +138,7 @@ const Blog = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.3 }}
-                className="bg-white border border-gray-150 rounded-3xl overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1"
+                className="bg-white border border-gray-200 rounded-3xl overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1"
               >
                 {/* Banner Media with guaranteed fallback */}
                 <Link to={`/blog/${post.slug}`} className="h-52 overflow-hidden relative block group bg-slate-950">
@@ -178,7 +188,7 @@ const Blog = () => {
                           className={`text-[10px] px-2.5 py-1 rounded-lg border transition-all cursor-pointer font-semibold ${
                             selectedTag === tag 
                               ? "bg-brand-blue/10 border-brand-blue/30 text-brand-blue" 
-                              : "bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-350 hover:text-slate-800"
+                              : "bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-800"
                           }`}
                         >
                           {tag}
@@ -262,7 +272,7 @@ const Blog = () => {
         {/* Quick Read Article Modal */}
         <AnimatePresence>
           {quickReadPost && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label={quickReadPost.title}>
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}

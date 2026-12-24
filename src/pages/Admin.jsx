@@ -126,6 +126,19 @@ const Admin = () => {
     }
   };
 
+  // Close modals on Escape key
+  useEffect(() => {
+    if (!replyModalOpen && !deleteConfirmOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setReplyModalOpen(false);
+        setDeleteConfirmOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [replyModalOpen, deleteConfirmOpen]);
+
   // ─── REAL-TIME SUBSCRIPTIONS & EVENT LISTENERS ────────────────────────────
   useEffect(() => {
     if (!isAdmin) return;
@@ -572,12 +585,16 @@ const Admin = () => {
             <div>
               <div className="flex flex-wrap items-center gap-2.5 mb-3">
                 {/* Real-time Heartbeat Pulsing Badge */}
-                <span className="inline-flex items-center gap-2 text-xs font-bold text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 shadow-sm">
+                <span className={`inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full border shadow-sm ${
+                  isRealtimeActive
+                    ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+                    : "text-amber-800 bg-amber-50 border-amber-200"
+                }`}>
                   <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isRealtimeActive ? "bg-emerald-400" : "bg-amber-400"}`}></span>
+                    <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${isRealtimeActive ? "bg-emerald-500" : "bg-amber-500"}`}></span>
                   </span>
-                  Real-Time Live Connected
+                  {isRealtimeActive ? "Real-Time Live Connected" : "Connecting Real-Time..."}
                 </span>
 
                 {/* Cloud vs Browser Sync Indicator */}
@@ -1355,21 +1372,23 @@ const Admin = () => {
           )}
         </div>
 
-        {/* Clear/Reset Local Data option */}
-        <div className="text-center pt-2">
-          <button
-            onClick={handleClearData}
-            className="text-xs text-slate-400 hover:text-rose-600 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            Wipe / Reset Local Database
-          </button>
-        </div>
+        {/* Clear/Reset Local Data option (local dev/browser sync only) */}
+        {!isSupabaseEnabled && (
+          <div className="text-center pt-2">
+            <button
+              onClick={handleClearData}
+              className="text-xs text-slate-400 hover:text-rose-600 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Wipe / Reset Local Database
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ✉️ QUICK REPLY COMPOSER MODAL (LIGHT THEME) */}
       {replyModalOpen && selectedInquiry && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all duration-300">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all duration-300" role="dialog" aria-modal="true" aria-label="Compose Client Response">
           <div className="max-w-2xl w-full rounded-3xl shadow-2xl p-6 md:p-8 border border-slate-200 bg-white text-slate-900 animate-scaleIn">
             <div className="flex justify-between items-center pb-4 border-b border-slate-200 mb-6">
               <h3 className="text-xl font-black flex items-center gap-2.5 text-slate-900">
@@ -1378,6 +1397,7 @@ const Admin = () => {
               </h3>
               <button
                 onClick={() => setReplyModalOpen(false)}
+                aria-label="Close reply modal"
                 className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -1487,7 +1507,7 @@ const Admin = () => {
 
       {/* 🗑️ DELETE CONFIRMATION DIALOG (LIGHT THEME) */}
       {deleteConfirmOpen && recordToDelete && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn" role="dialog" aria-modal="true" aria-label="Confirm delete record">
           <div className="max-w-md w-full rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-200 text-center bg-white text-slate-900 animate-scaleIn">
             <div className="inline-flex p-4 bg-red-50 text-red-600 rounded-2xl mb-4 border border-red-200">
               <Trash2 className="w-8 h-8" />

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  FolderGit2, CheckCircle2, Clock, ArrowRight, MessageSquare, Tag, Eye, Sparkles
+  CheckCircle2, Clock, ArrowRight, MessageSquare, Tag, Sparkles
 } from "lucide-react";
 import SEO from "../components/SEO";
 import { pageSeo } from "../seo/pageSeo";
@@ -59,7 +59,7 @@ const projectList = [
   }
 ];
 
-const CATEGORIES = ["All", "Cloud", "Software", "Infrastructure", "Recruitment", "Security"];
+const CATEGORIES = ["All", "Cloud", "Software", "Infrastructure", "Staffing", "Recruitment", "Security"];
 
 const Projects = () => {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -126,7 +126,7 @@ const Projects = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.3 }}
-                className="bg-white border border-gray-150 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group hover:-translate-y-1"
+                className="bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group hover:-translate-y-1"
               >
                 {/* Banner media image with guaranteed fallback */}
                 <div className="relative h-56 overflow-hidden bg-slate-950">

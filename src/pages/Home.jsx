@@ -216,7 +216,7 @@ const Home = () => {
 
       {/* Floating Counter stats card overlay */}
       <section className="relative px-6 max-w-5xl mx-auto -mt-10 z-20">
-        <div className="bg-white border border-gray-150 rounded-2xl shadow-xl p-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-100">
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-xl p-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-100">
           <CounterStat value="50" label="Active Clients" suffix="+" />
           <CounterStat value="120" label="Projects Done" suffix="+" />
           <CounterStat value="24" label="Support SLA" suffix="/7" />
@@ -242,7 +242,7 @@ const Home = () => {
 
           <div className="grid md:grid-cols-3 gap-8">
             {/* Card 1: Managed IT Support */}
-            <div className="bg-white rounded-3xl shadow-sm hover:shadow-2xl border border-gray-150 hover:border-brand-blue/30 hover:-translate-y-2 transition-all duration-300 group flex flex-col justify-between overflow-hidden">
+            <div className="bg-white rounded-3xl shadow-sm hover:shadow-2xl border border-gray-200 hover:border-brand-blue/30 hover:-translate-y-2 transition-all duration-300 group flex flex-col justify-between overflow-hidden">
               <div>
                 <div className="relative h-44 w-full overflow-hidden bg-slate-950">
                   <SafeImage
@@ -282,7 +282,7 @@ const Home = () => {
             </div>
 
             {/* Card 2: Bespoke Software */}
-            <div className="bg-white rounded-3xl shadow-sm hover:shadow-2xl border border-gray-150 hover:border-brand-blue/30 hover:-translate-y-2 transition-all duration-300 group flex flex-col justify-between overflow-hidden">
+            <div className="bg-white rounded-3xl shadow-sm hover:shadow-2xl border border-gray-200 hover:border-brand-blue/30 hover:-translate-y-2 transition-all duration-300 group flex flex-col justify-between overflow-hidden">
               <div>
                 <div className="relative h-44 w-full overflow-hidden bg-slate-950">
                   <SafeImage
@@ -322,7 +322,7 @@ const Home = () => {
             </div>
 
             {/* Card 3: Backup Staffing */}
-            <div className="bg-white rounded-3xl shadow-sm hover:shadow-2xl border border-gray-150 hover:border-brand-blue/30 hover:-translate-y-2 transition-all duration-300 group flex flex-col justify-between overflow-hidden">
+            <div className="bg-white rounded-3xl shadow-sm hover:shadow-2xl border border-gray-200 hover:border-brand-blue/30 hover:-translate-y-2 transition-all duration-300 group flex flex-col justify-between overflow-hidden">
               <div>
                 <div className="relative h-44 w-full overflow-hidden bg-slate-950">
                   <SafeImage
@@ -442,7 +442,7 @@ const Home = () => {
               { title: "Software Startups", desc: "Pre-screened developer squads" },
               { title: "Real Estate Platforms", desc: "CRM tracking architectures" }
             ].map((ind, idx) => (
-              <div key={idx} className="bg-white border border-gray-150 p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+              <div key={idx} className="bg-white border border-gray-200 p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
                 <span className="text-xs font-black text-slate-800 block">{ind.title}</span>
                 <span className="text-[11px] text-slate-500 block mt-1 font-medium">{ind.desc}</span>
               </div>
@@ -506,10 +506,11 @@ const Home = () => {
               return (
                 <div 
                   key={idx} 
-                  className="bg-white border border-gray-150 rounded-2xl shadow-sm overflow-hidden transition-all duration-300"
+                  className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden transition-all duration-300"
                 >
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
                     className="w-full px-6 py-5 flex items-center justify-between text-left font-bold text-slate-900 text-sm md:text-base hover:text-brand-blue transition-colors cursor-pointer"
                   >
                     <span>{faq.q}</span>

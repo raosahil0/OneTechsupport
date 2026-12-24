@@ -1,15 +1,21 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { CheckCircle, AlertCircle, Info, X } from "lucide-react";
 
 const Toast = ({ message, type = "success", onClose, duration = 4000 }) => {
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => {
-      onClose();
+      onCloseRef.current?.();
     }, duration);
 
     return () => clearTimeout(timer);
-  }, [message, duration, onClose]);
+  }, [message, duration]);
 
   if (!message) return null;
 
@@ -35,7 +41,8 @@ const Toast = ({ message, type = "success", onClose, duration = 4000 }) => {
           {message}
         </div>
         <button 
-          onClick={onClose} 
+          onClick={onClose}
+          aria-label="Close notification"
           className="text-gray-400 hover:text-gray-600 transition-colors p-0.5 cursor-pointer"
         >
           <X className="w-4 h-4" />

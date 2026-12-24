@@ -262,7 +262,7 @@ export default function TermsOfService() {
             return (
               <div
                 key={index}
-                className="bg-white border border-gray-150 rounded-2xl p-5 shadow-sm space-y-2.5 transition-all hover:shadow-md"
+                className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-2.5 transition-all hover:shadow-md"
               >
                 <div className="w-9 h-9 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center">
                   <Icon className="w-4 h-4" />

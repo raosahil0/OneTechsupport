@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Monitor, Server, Shield, Cloud, Terminal, Cpu, Sparkles } from "lucide-react";
 
 /**
@@ -28,6 +28,11 @@ export default function SafeImage({
 }) {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+    setError(false);
+  }, [src]);
 
   const normalizedCategory = String(category || "default").toLowerCase();
   const IconComponent = CATEGORY_ICONS[normalizedCategory] || CATEGORY_ICONS.default;

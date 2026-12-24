@@ -163,7 +163,7 @@ const Header = () => {
           <nav 
             id="mobile-nav"
             aria-label="Mobile Navigation"
-            className="fixed top-20 right-6 left-6 shadow-2xl rounded-2xl p-6 z-50 md:hidden flex flex-col space-y-4 animate-in fade-in slide-in-from-top-4 duration-200 bg-white/95 border border-gray-150 text-slate-900 backdrop-blur-md"
+            className="fixed top-20 right-6 left-6 shadow-2xl rounded-2xl p-6 z-50 md:hidden flex flex-col space-y-4 animate-in fade-in slide-in-from-top-4 duration-200 bg-white/95 border border-gray-200 text-slate-900 backdrop-blur-md"
           >
             <NavLink
               to="/"
