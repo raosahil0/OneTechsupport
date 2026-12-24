@@ -4,9 +4,9 @@ import Footer from "./components/Footer";
 import AppRoutes from "./routes/AppRoutes";
 import ScrollToTop from "./components/ScrollToTop";
 
-function App() {
+export function AppLayout({ children }) {
   return (
-    <Router>
+    <>
       <ScrollToTop />
       <div className="bg-slate-50 text-gray-900 min-h-screen flex flex-col justify-between">
         <a
@@ -18,11 +18,19 @@ function App() {
         <div className="flex-1 flex flex-col">
           <Header />
           <main id="main-content" className="flex-1 focus:outline-none" tabIndex="-1">
-            <AppRoutes />
+            {children || <AppRoutes />}
           </main>
         </div>
         <Footer />
       </div>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AppLayout />
     </Router>
   );
 }
