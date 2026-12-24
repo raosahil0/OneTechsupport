@@ -18,7 +18,12 @@ export function useAdminAuth() {
   const checkAdminRole = (authUser) => {
     if (!authUser) return false;
     if (authUser.app_metadata?.role === "admin") return true;
-    if (ADMIN_EMAILS.includes(authUser.email?.toLowerCase())) return true;
+    if (
+      ADMIN_EMAILS.includes(authUser.email?.toLowerCase()) &&
+      Boolean(authUser.email_confirmed_at)
+    ) {
+      return true;
+    }
     return false;
   };
 

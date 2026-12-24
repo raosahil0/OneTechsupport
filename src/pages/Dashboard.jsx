@@ -1,16 +1,25 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
-  LogOut, PlusCircle, History, AlertCircle, CheckCircle, Clock, 
-  User, Database, MessageSquare, ClipboardList, Info, BarChart2,
+  LogOut, PlusCircle, History, CheckCircle, Clock, 
+  User, MessageSquare, ClipboardList, BarChart2,
   Paperclip, Upload
 } from "lucide-react";
 import { 
   getCurrentClient, signOutClient, saveTicket, getTicketsForClient 
 } from "../services/databaseService";
-import { isSupabaseEnabled } from "../services/supabaseClient";
 import Toast from "../components/Toast";
 import SEO from "../components/SEO";
+
+const isSafeAttachmentUrl = (url) => {
+  if (!url || typeof url !== "string") return false;
+  return (
+    url.startsWith("https://") ||
+    url.startsWith("http://") ||
+    url.startsWith("data:image/") ||
+    url.startsWith("data:application/pdf")
+  );
+};
 
 const Dashboard = () => {
   const [client, setClient] = useState(null);
@@ -164,7 +173,7 @@ const Dashboard = () => {
     <div className="bg-slate-50 min-h-screen pt-28 pb-16 px-6 max-w-6xl mx-auto">
       <SEO title="Client Workspace Dashboard" noIndex={true} />
       {/* Header Panel */}
-      <div className="bg-white border border-gray-150 rounded-2xl shadow-sm p-6 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-brand-blue/10 text-brand-blue rounded-xl flex items-center justify-center">
             <User className="w-6 h-6" />
@@ -190,7 +199,7 @@ const Dashboard = () => {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-white border border-gray-150 p-6 rounded-2xl shadow-sm flex items-center justify-between">
+        <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
             <span className="text-gray-500 font-bold text-xs uppercase tracking-wider block mb-1">
               Total Support Tickets
@@ -201,7 +210,7 @@ const Dashboard = () => {
             <ClipboardList className="w-6 h-6" />
           </div>
         </div>
-        <div className="bg-white border border-gray-150 p-6 rounded-2xl shadow-sm flex items-center justify-between">
+        <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
             <span className="text-gray-500 font-bold text-xs uppercase tracking-wider block mb-1">
               Active / Open Tickets
@@ -212,7 +221,7 @@ const Dashboard = () => {
             <Clock className="w-6 h-6 animate-pulse" />
           </div>
         </div>
-        <div className="bg-white border border-gray-150 p-6 rounded-2xl shadow-sm flex items-center justify-between">
+        <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
             <span className="text-gray-500 font-bold text-xs uppercase tracking-wider block mb-1">
               Resolved Tickets
@@ -226,7 +235,7 @@ const Dashboard = () => {
       </div>
 
       {/* Ticket Resolution Analytics Section */}
-      <div className="bg-white border border-gray-150 rounded-2xl shadow-sm p-6 mb-8">
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 mb-8">
         <div className="flex items-center gap-2 mb-6">
           <BarChart2 className="w-5 h-5 text-brand-blue" />
           <h3 className="text-lg font-bold text-gray-800">Resolution Analytics</h3>
@@ -270,11 +279,11 @@ const Dashboard = () => {
             
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-bold text-slate-700">
-                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-550"></span> Open ({openCount})</span>
+                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-500"></span> Open ({openCount})</span>
                 <span>{openPercentage}%</span>
               </div>
-              <div className="w-full bg-gray-150 h-2 rounded-full overflow-hidden">
-                <div className="bg-blue-550 h-full rounded-full transition-all duration-500" style={{ width: `${openPercentage}%` }}></div>
+              <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+                <div className="bg-blue-500 h-full rounded-full transition-all duration-500" style={{ width: `${openPercentage}%` }}></div>
               </div>
             </div>
 
@@ -283,7 +292,7 @@ const Dashboard = () => {
                 <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-orange-500"></span> In Progress ({inProgressCount})</span>
                 <span>{inProgressPercentage}%</span>
               </div>
-              <div className="w-full bg-gray-150 h-2 rounded-full overflow-hidden">
+              <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
                 <div className="bg-orange-500 h-full rounded-full transition-all duration-500" style={{ width: `${inProgressPercentage}%` }}></div>
               </div>
             </div>
@@ -293,8 +302,8 @@ const Dashboard = () => {
                 <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500"></span> Resolved ({resolvedCount})</span>
                 <span>{resolvedPercentage}%</span>
               </div>
-              <div className="w-full bg-gray-150 h-2 rounded-full overflow-hidden">
-                <div className="bg-emerald-50 h-full rounded-full transition-all duration-500" style={{ width: `${resolvedPercentage}%` }}></div>
+              <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+                <div className="bg-emerald-500 h-full rounded-full transition-all duration-500" style={{ width: `${resolvedPercentage}%` }}></div>
               </div>
             </div>
           </div>
@@ -320,7 +329,7 @@ const Dashboard = () => {
 
       <div className="grid lg:grid-cols-3 gap-8 items-start">
         {/* Left Side: Support Ticket Form */}
-        <div className="bg-white border border-gray-150 rounded-2xl shadow-sm p-6 lg:col-span-1">
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 lg:col-span-1">
           <div className="flex items-center gap-2 mb-6">
             <PlusCircle className="w-5 h-5 text-brand-blue" />
             <h3 className="text-lg font-bold text-gray-800">Raise Support Ticket</h3>
@@ -355,7 +364,7 @@ const Dashboard = () => {
                 value={ticketTitle}
                 onChange={(e) => setTicketTitle(e.target.value)}
                 placeholder="e.g. Local network downtime in server A"
-                className="block w-full px-4 py-2.5 border border-gray-250 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all text-sm"
+                className="block w-full px-4 py-2.5 border border-gray-300 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all text-sm"
               />
             </div>
 
@@ -371,7 +380,7 @@ const Dashboard = () => {
                 value={ticketDescription}
                 onChange={(e) => setTicketDescription(e.target.value)}
                 placeholder="Explain the technical problem, software versions, error messages..."
-                className="block w-full px-4 py-2.5 border border-gray-250 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all text-sm"
+                className="block w-full px-4 py-2.5 border border-gray-300 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all text-sm"
               />
             </div>
 
@@ -430,7 +439,7 @@ const Dashboard = () => {
         </div>
 
         {/* Right Side: Ticket History Table */}
-        <div className="bg-white border border-gray-150 rounded-2xl shadow-sm p-6 lg:col-span-2 overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 lg:col-span-2 overflow-hidden">
           <div className="flex items-center gap-2 mb-6">
             <History className="w-5 h-5 text-brand-blue" />
             <h3 className="text-lg font-bold text-gray-800">Support Ticket History</h3>
@@ -481,11 +490,11 @@ const Dashboard = () => {
                       const shortId = t.ticket_id ? (t.ticket_id.startsWith("tkt_") ? t.ticket_id.substring(4, 10) : t.ticket_id.substring(0, 6)) : "";
 
                       // Status styles
-                      let statusClass = "bg-blue-50 text-blue-700 border-blue-150";
+                      let statusClass = "bg-blue-50 text-blue-700 border-blue-200";
                       if (t.status === "In Progress") {
-                        statusClass = "bg-orange-50 text-orange-700 border-orange-150";
+                        statusClass = "bg-orange-50 text-orange-700 border-orange-200";
                       } else if (t.status === "Resolved" || t.status === "Closed") {
-                        statusClass = "bg-emerald-50 text-emerald-700 border-emerald-150";
+                        statusClass = "bg-emerald-50 text-emerald-700 border-emerald-200";
                       }
 
                       return (
@@ -498,7 +507,7 @@ const Dashboard = () => {
                             <div className="text-xs text-gray-500 line-clamp-1 max-w-sm mt-0.5">{t.description}</div>
                           </td>
                           <td className="py-4 whitespace-nowrap text-xs">
-                            {t.attachment_url ? (
+                            {isSafeAttachmentUrl(t.attachment_url) ? (
                               <a
                                 href={t.attachment_url}
                                 download={t.attachment_name}
@@ -518,7 +527,7 @@ const Dashboard = () => {
                               {t.status}
                             </span>
                           </td>
-                          <td className="py-4 whitespace-nowrap text-xs text-gray-550 font-medium">
+                          <td className="py-4 whitespace-nowrap text-xs text-gray-500 font-medium">
                             {formattedDate}
                           </td>
                         </tr>

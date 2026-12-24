@@ -83,7 +83,7 @@ const Clients = () => {
             return (
               <div
                 key={feedback.id}
-                className="bg-white border border-gray-150 p-8 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between relative group hover:-translate-y-1 hover:border-brand-blue/30"
+                className="bg-white border border-gray-200 p-8 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between relative group hover:-translate-y-1 hover:border-brand-blue/30"
               >
                 {/* Quote icon watermark */}
                 <Quote className="absolute top-6 right-8 w-10 h-10 text-slate-100 group-hover:text-blue-50 transition-colors duration-300 pointer-events-none" />
@@ -107,7 +107,7 @@ const Clients = () => {
                   </div>
 
                   {/* Feedback Message */}
-                  <p className="text-slate-650 leading-relaxed text-sm mb-6 relative z-10 font-normal">
+                  <p className="text-slate-600 leading-relaxed text-sm mb-6 relative z-10 font-normal">
                     "{feedback.message}"
                   </p>
                 </div>
@@ -133,12 +133,12 @@ const Clients = () => {
         </div>
 
         {/* Leave a Review Form Section */}
-        <div className="max-w-2xl mx-auto bg-white border border-gray-150 rounded-2xl shadow-md p-8 md:p-12">
+        <div className="max-w-2xl mx-auto bg-white border border-gray-200 rounded-2xl shadow-md p-8 md:p-12">
           <div className="text-center mb-8">
-            <h3 className="text-3xl font-bold text-gray-850 mb-2">
+            <h3 className="text-3xl font-bold text-gray-800 mb-2">
               Share Your Experience
             </h3>
-            <p className="text-gray-555 text-sm">
+            <p className="text-gray-500 text-sm">
               Your feedback helps us continuously improve our services.
             </p>
           </div>

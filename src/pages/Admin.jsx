@@ -169,10 +169,11 @@ const Admin = () => {
     };
     window.addEventListener("database_updated", handleDbUpdate);
 
-    // 6. Real-time background sync interval (Every 5 seconds)
+    // 6. Real-time background fallback sync interval (Every 30 seconds while tab is visible)
     const syncInterval = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
       loadDashboardData(true);
-    }, 5000);
+    }, 30000);
 
     return () => {
       if (channel && supabase) {
@@ -287,14 +288,16 @@ const Admin = () => {
       csvRows.push(row.join(","));
     });
 
-    const csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\n");
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = csvRows.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.setAttribute("href", url);
     link.setAttribute("download", filename);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   // ─── QUICK REPLY SYSTEM ───────────────────────────────────────────────────
@@ -303,7 +306,7 @@ const Admin = () => {
     setCopiedText("");
     setEmailSubject(`Response from S'K One Tech Support regarding ${inquiry.inquiryType || "IT Support"}`);
     setEmailBody(
-      `Hello ${inquiry.name},\n\nThank you for reaching out to S'K One Tech Support. We received your inquiry regarding "${inquiry.inquiryType || "IT Support"}".\n\nOur engineering team has reviewed your requirements and we are ready to assist you.\n\nBest regards,\nSahil Yadav\nFounder & Operations Lead\nS'K One Tech Support\nPhone: +91 7678627526\nWeb: https://skonetechsupport.in`
+      `Hello ${inquiry.name},\n\nThank you for reaching out to S'K One Tech Support. We received your inquiry regarding "${inquiry.inquiryType || "IT Support"}".\n\nOur engineering team has reviewed your requirements and we are ready to assist you.\n\nBest regards,\nSahil Yadav\nFounder & Operations Lead\nS'K One Tech Support\nPhone: +91 7678627526\nWeb: https://skonetechsupport.com`
     );
     setReplyModalOpen(true);
   };
@@ -1220,7 +1223,7 @@ const Admin = () => {
                                 </span>
                               </td>
                               <td className="p-5 text-xs">
-                                {t.attachment_url ? (
+                                {t.attachment_url && /^(https?:\/\/|data:image\/|data:application\/pdf)/.test(t.attachment_url) ? (
                                   <a
                                     href={t.attachment_url}
                                     download={t.attachment_name}
@@ -1467,7 +1470,7 @@ const Admin = () => {
                   Cancel
                 </button>
                 <a
-                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${selectedInquiry.email}&su=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`}
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(selectedInquiry.email || "")}&su=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setReplyModalOpen(false)}

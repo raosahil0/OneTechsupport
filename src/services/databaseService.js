@@ -237,6 +237,16 @@ const ALLOWED_ATTACHMENT_TYPES = [
 const ALLOWED_ATTACHMENT_EXTS = ["jpg", "jpeg", "png", "gif", "webp", "pdf"];
 const MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024;
 
+const _isSafeUrl = (url) => {
+  if (!url || typeof url !== "string") return false;
+  return (
+    url.startsWith("https://") ||
+    url.startsWith("http://") ||
+    url.startsWith("data:image/") ||
+    url.startsWith("data:application/pdf")
+  );
+};
+
 const _resolveTicketAttachmentUrls = async (tickets) => {
   if (!Array.isArray(tickets) || tickets.length === 0 || !isSupabaseEnabled || !supabase) {
     return tickets;
@@ -250,7 +260,7 @@ const _resolveTicketAttachmentUrls = async (tickets) => {
       if (path.includes(publicMarker)) {
         path = path.split(publicMarker)[1];
       } else if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) {
-        return t;
+        return _isSafeUrl(path) ? t : { ...t, attachment_url: null };
       }
 
       try {
@@ -576,56 +586,45 @@ export const updateTicketStatus = async (ticketId, status) => {
 };
 
 export const getAllAccounts = async () => {
-  // Helper: strip sensitive fields before returning user data
+  // Supabase Auth users cannot be listed from the client anon key;
+  // only return local dev accounts when Supabase is disabled in non-prod mode.
+  if (isSupabaseEnabled || import.meta.env?.PROD) {
+    return [];
+  }
+
   const sanitizeUsers = (users) =>
     users.map(({ password, passwordHash, salt, ...safeFields }) => safeFields);
-
-  if (!isSupabaseEnabled) {
-    try {
-      const raw = JSON.parse(localStorage.getItem("demo_users") || "[]");
-      return sanitizeUsers(raw);
-    } catch (e) {
-      console.error("Error reading localStorage for all accounts:", e);
-      return [];
-    }
-  }
 
   try {
     const raw = JSON.parse(localStorage.getItem("demo_users") || "[]");
     return sanitizeUsers(raw);
   } catch (e) {
+    console.error("Error reading localStorage for all accounts:", e);
     return [];
   }
 };
 
 export const deleteAccount = async (accountId) => {
-  if (!isSupabaseEnabled) {
-    try {
-      const users = JSON.parse(localStorage.getItem("demo_users") || "[]");
-      const filtered = users.filter((u) => String(u.id) !== String(accountId));
-      localStorage.setItem("demo_users", JSON.stringify(filtered));
-      
-      const session = localStorage.getItem("demo_session");
-      if (session) {
-        const sessionUser = JSON.parse(session);
-        if (String(sessionUser.id) === String(accountId)) {
-          localStorage.removeItem("demo_session");
-        }
-      }
-      return filtered;
-    } catch (e) {
-      console.error("Error deleting user from localStorage:", e);
-      throw new Error("Local storage delete failed.");
-    }
+  if (isSupabaseEnabled || import.meta.env?.PROD) {
+    throw new Error("Account deletion must be performed via Supabase Auth admin API.");
   }
 
   try {
     const users = JSON.parse(localStorage.getItem("demo_users") || "[]");
     const filtered = users.filter((u) => String(u.id) !== String(accountId));
     localStorage.setItem("demo_users", JSON.stringify(filtered));
+    
+    const session = localStorage.getItem("demo_session");
+    if (session) {
+      const sessionUser = JSON.parse(session);
+      if (String(sessionUser.id) === String(accountId)) {
+        localStorage.removeItem("demo_session");
+      }
+    }
     return filtered;
   } catch (e) {
-    return [];
+    console.error("Error deleting user from localStorage:", e);
+    throw new Error("Local storage delete failed.");
   }
 };
 

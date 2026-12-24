@@ -181,7 +181,7 @@ export default function ServicePageTemplate({
                 className="bg-white border border-gray-200/80 rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all space-y-3"
               >
                 <div className="w-10 h-10 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center font-bold text-sm">
-                  0{idx + 1}
+                  {String(idx + 1).padStart(2, "0")}
                 </div>
                 <h3 className="text-base font-bold text-slate-900">{feat.title}</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">{feat.desc}</p>
@@ -242,7 +242,7 @@ export default function ServicePageTemplate({
                   className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm relative space-y-2"
                 >
                   <span className="text-3xl font-black text-brand-blue/20">
-                    0{idx + 1}
+                    {String(idx + 1).padStart(2, "0")}
                   </span>
                   <h3 className="text-base font-bold text-slate-900">{step.title}</h3>
                   <p className="text-xs text-slate-600 leading-relaxed">{step.desc}</p>
@@ -278,6 +278,7 @@ export default function ServicePageTemplate({
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
                       className="w-full text-left p-5 flex items-center justify-between gap-4 font-bold text-sm text-slate-900 hover:text-brand-blue transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-3">

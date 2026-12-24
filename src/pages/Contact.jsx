@@ -70,24 +70,28 @@ const Contact = () => {
         created_at: new Date().toISOString(),
       });
 
-      // 5. Send Auto-Reply Email via EmailJS (if credentials are set in .env)
+      // 5. Send Auto-Reply Email via EmailJS (best-effort; do not fail saved intake)
       const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
       const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
       const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
       if (serviceId && templateId && publicKey) {
-        await emailjs.send(
-          serviceId,
-          templateId,
-          {
-            to_name: formData.name,
-            to_email: formData.email,
-            inquiry_type: formData.inquiryType,
-            message: formData.message,
-            reply_to: "skonetechsupport@gmail.com",
-          },
-          publicKey
-        );
+        try {
+          await emailjs.send(
+            serviceId,
+            templateId,
+            {
+              to_name: formData.name,
+              to_email: formData.email,
+              inquiry_type: formData.inquiryType,
+              message: formData.message,
+              reply_to: "skonetechsupport@gmail.com",
+            },
+            publicKey
+          );
+        } catch (emailErr) {
+          console.warn("Auto-reply email failed (inquiry was still saved):", emailErr);
+        }
       }
 
       // Record successful attempt for rate limiting
@@ -144,14 +148,14 @@ const Contact = () => {
           </div>
           <div className="space-y-1">
             <h4 className="text-sm font-bold text-amber-900">Critical Network/Server Outage?</h4>
-            <p className="text-xs text-amber-850 leading-relaxed">
+            <p className="text-xs text-amber-800 leading-relaxed">
               If your database servers are unreachable, or network routing is down, submit an emergency ticket or email directly with the subject prefix <strong>[CRITICAL]</strong> for rapid priority escalation.
             </p>
           </div>
         </div>
 
         {submitted ? (
-          <div className="max-w-md mx-auto bg-white border border-gray-150 p-8 rounded-3xl shadow-xl text-center glass-panel">
+          <div className="max-w-md mx-auto bg-white border border-gray-200 p-8 rounded-3xl shadow-xl text-center glass-panel">
             <div className="inline-flex p-4 bg-emerald-50 text-emerald-600 rounded-full mb-6">
               <CheckCircle2 className="w-12 h-12" />
             </div>
@@ -185,7 +189,7 @@ const Contact = () => {
 
               {/* Support Email */}
               <div className="bg-white border border-slate-200/80 p-5 rounded-2xl hover:shadow-md transition-shadow flex items-start">
-                <div className="p-2.5 rounded-xl bg-teal-50 text-teal-650 mr-4 flex-shrink-0">
+                <div className="p-2.5 rounded-xl bg-teal-50 text-teal-600 mr-4 flex-shrink-0">
                   <Mail className="w-4.5 h-4.5" />
                 </div>
                 <div>
@@ -228,7 +232,7 @@ const Contact = () => {
             </div>
 
             {/* Form Intake Wizard - 3 cols */}
-            <div className="lg:col-span-3 bg-white border border-gray-150 p-8 rounded-3xl shadow-md glass-panel relative">
+            <div className="lg:col-span-3 bg-white border border-gray-200 p-8 rounded-3xl shadow-md glass-panel relative">
               {/* Process step ribbon */}
               <div className="mb-8 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -281,7 +285,7 @@ const Contact = () => {
                             className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between h-28 ${
                               formData.inquiryType === opt.id
                                 ? "border-brand-blue bg-blue-50/40 shadow-sm ring-2 ring-brand-blue/10"
-                                : "border-slate-200 hover:border-slate-350"
+                                : "border-slate-200 hover:border-slate-300"
                             }`}
                           >
                             <div className="flex items-center justify-between w-full">
@@ -341,7 +345,7 @@ const Contact = () => {
                         <button
                           type="button"
                           onClick={() => setStep(1)}
-                          className="flex-1 border border-slate-200 hover:bg-slate-50 py-3.5 rounded-xl font-bold text-slate-550 transition-colors cursor-pointer text-xs"
+                          className="flex-1 border border-slate-200 hover:bg-slate-50 py-3.5 rounded-xl font-bold text-slate-600 transition-colors cursor-pointer text-xs"
                         >
                           Back
                         </button>
@@ -457,7 +461,7 @@ const Contact = () => {
                         <button
                           type="button"
                           onClick={() => setStep(2)}
-                          className="flex-1 border border-slate-200 hover:bg-slate-50 py-3.5 rounded-xl font-bold text-slate-550 transition-colors cursor-pointer text-xs"
+                          className="flex-1 border border-slate-200 hover:bg-slate-50 py-3.5 rounded-xl font-bold text-slate-600 transition-colors cursor-pointer text-xs"
                         >
                           Back
                         </button>

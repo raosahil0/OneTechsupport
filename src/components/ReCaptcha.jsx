@@ -15,9 +15,19 @@ import { ShieldCheck, ShieldAlert } from "lucide-react";
 const ReCaptcha = forwardRef(({ onVerify, onExpire, className = "" }, ref) => {
   const containerRef = useRef(null);
   const widgetIdRef = useRef(null);
+  const onVerifyRef = useRef(onVerify);
+  const onExpireRef = useRef(onExpire);
   const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState(false);
+
+  useEffect(() => {
+    onVerifyRef.current = onVerify;
+  }, [onVerify]);
+
+  useEffect(() => {
+    onExpireRef.current = onExpire;
+  }, [onExpire]);
 
   // Expose reset method to parent
   useImperativeHandle(ref, () => ({
@@ -29,8 +39,8 @@ const ReCaptcha = forwardRef(({ onVerify, onExpire, className = "" }, ref) => {
           console.warn("reCAPTCHA reset warning:", e);
         }
       }
-      if (!siteKey && import.meta.env.DEV && onVerify) {
-        onVerify("demo_recaptcha_verified");
+      if (!siteKey && import.meta.env.DEV && onVerifyRef.current) {
+        onVerifyRef.current("demo_recaptcha_verified");
       }
     },
   }));
@@ -38,13 +48,14 @@ const ReCaptcha = forwardRef(({ onVerify, onExpire, className = "" }, ref) => {
   useEffect(() => {
     // Only allow demo bypass in local development; never in production
     if (!siteKey) {
-      if (import.meta.env.DEV && onVerify) {
-        onVerify("demo_recaptcha_verified");
+      if (import.meta.env.DEV && onVerifyRef.current) {
+        onVerifyRef.current("demo_recaptcha_verified");
       }
       return;
     }
 
     let isMounted = true;
+    let existingScript = null;
 
     const renderWidget = () => {
       if (!window.grecaptcha || !containerRef.current || widgetIdRef.current !== null) return;
@@ -55,13 +66,13 @@ const ReCaptcha = forwardRef(({ onVerify, onExpire, className = "" }, ref) => {
             const id = window.grecaptcha.render(containerRef.current, {
               sitekey: siteKey,
               callback: (token) => {
-                if (onVerify) onVerify(token);
+                if (onVerifyRef.current) onVerifyRef.current(token);
               },
               "expired-callback": () => {
-                if (onExpire) onExpire();
+                if (onExpireRef.current) onExpireRef.current();
               },
               "error-callback": () => {
-                setError(true);
+                if (isMounted) setError(true);
               },
             });
             widgetIdRef.current = id;
@@ -80,7 +91,7 @@ const ReCaptcha = forwardRef(({ onVerify, onExpire, className = "" }, ref) => {
       if (window.grecaptcha && window.grecaptcha.render) {
         renderWidget();
       } else {
-        const existingScript = document.getElementById("google-recaptcha-script");
+        existingScript = document.getElementById("google-recaptcha-script");
         if (!existingScript) {
           const script = document.createElement("script");
           script.id = "google-recaptcha-script";
@@ -102,8 +113,11 @@ const ReCaptcha = forwardRef(({ onVerify, onExpire, className = "" }, ref) => {
 
     return () => {
       isMounted = false;
+      if (existingScript) {
+        existingScript.removeEventListener("load", renderWidget);
+      }
     };
-  }, [siteKey, onVerify, onExpire]);
+  }, [siteKey]);
 
   // Dev mode banner if no API key is in .env; show error in production
   if (!siteKey) {

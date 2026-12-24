@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { 
   Calendar, Clock, User, ArrowLeft, Share2, Tag, CheckCircle2, 
   ArrowRight, BookOpen, ShieldCheck, ChevronRight, Home 
@@ -13,7 +13,6 @@ import SafeImage from "../components/SafeImage";
 
 export default function BlogPost() {
   const { slug } = useParams();
-  const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
 
   // Find post by slug or numeric ID
@@ -50,13 +49,17 @@ export default function BlogPost() {
 
   const articleUrl = `${siteConfig.url}/blog/${post.slug}`;
 
+  const articleImage = post.img?.startsWith("http")
+    ? post.img
+    : `${siteConfig.url}${post.img?.startsWith("/") ? "" : "/"}${post.img || "og-image.png"}`;
+
   // Article Schema.org JSON-LD
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: post.title,
     description: post.snippet,
-    image: post.img,
+    image: articleImage,
     datePublished: post.date,
     dateModified: post.date,
     author: {
@@ -92,8 +95,11 @@ export default function BlogPost() {
         title={`${post.title} | S'K ONE Insights`}
         description={post.snippet}
         canonical={articleUrl}
-        image={post.img}
+        keywords={post.tags?.join(", ")}
+        image={articleImage}
         type="article"
+        publishedTime={post.date}
+        modifiedTime={post.date}
       />
       <JsonLd data={articleSchema} />
 

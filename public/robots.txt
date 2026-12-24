@@ -25,7 +25,9 @@ Allow: /
 User-agent: GPTBot
 Allow: /
 Disallow: /admin
+Disallow: /admin/
 Disallow: /dashboard
+Disallow: /login
 
 User-agent: ChatGPT-User
 Allow: /
@@ -53,7 +55,7 @@ Allow: /
 
 # Agentic Knowledge Endpoints & Sitemap
 Sitemap: https://skonetechsupport.com/sitemap.xml
-Agentmap: https://skonetechsupport.com/.well-known/ai-catalog.json
+# Agentmap: https://skonetechsupport.com/.well-known/ai-catalog.json
 # LLMs knowledge standard: https://llmstxt.org/
 # https://skonetechsupport.com/llms.txt
 # https://skonetechsupport.com/llms-full.txt

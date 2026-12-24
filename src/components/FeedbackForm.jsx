@@ -95,7 +95,7 @@ const FeedbackForm = ({ onFeedbackSubmitted }) => {
 
   if (submitted) {
     return (
-      <div className="text-center p-8 bg-emerald-50/70 border border-emerald-250 rounded-2xl animate-in fade-in duration-300">
+      <div className="text-center p-8 bg-emerald-50/70 border border-emerald-200 rounded-2xl animate-in fade-in duration-300">
         <div className="inline-flex p-3.5 bg-emerald-100 text-emerald-600 rounded-full mb-4">
           <CheckCircle2 className="w-10 h-10" />
         </div>

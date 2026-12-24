@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
-import { Mail, Lock, LogIn, UserPlus, Database, Eye, EyeOff } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { Mail, Lock, LogIn, UserPlus, Eye, EyeOff } from "lucide-react";
 import { signInClient, signUpClient, getCurrentClient } from "../services/databaseService";
 import { isSupabaseEnabled } from "../services/supabaseClient";
 import Toast from "../components/Toast";
@@ -17,7 +17,6 @@ const Login = () => {
   const [successMessage, setSuccessMessage] = useState("");
 
   const navigate = useNavigate();
-  const location = useLocation();
 
   // Redirect if already logged in
   useEffect(() => {
@@ -63,9 +62,11 @@ const Login = () => {
         const { data, error } = await signUpClient(email, password);
         if (error) throw error;
 
-        // If Supabase sends confirmation email, let them know, otherwise log them in
+        // In Supabase v2, identities.length === 0 indicates an existing account (anti-enumeration)
         if (isSupabaseEnabled && data?.user?.identities?.length === 0) {
-          setSuccessMessage("Registration successful! Please check your email for confirmation link.");
+          setErrorMessage("An account with this email already exists. Please sign in instead.");
+        } else if (isSupabaseEnabled && !data?.session) {
+          setSuccessMessage("Registration successful! Please check your email for the confirmation link.");
         } else {
           setSuccessMessage("Account created successfully! Redirecting to dashboard...");
           setTimeout(() => {
@@ -111,7 +112,7 @@ const Login = () => {
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md z-10">
-        <div className="bg-white py-8 px-6 border border-gray-150 shadow-xl rounded-2xl sm:px-10">
+        <div className="bg-white py-8 px-6 border border-gray-200 shadow-xl rounded-2xl sm:px-10">
           {/* Tab Selection */}
           <div className="flex border-b border-gray-100 mb-8">
             <button
@@ -184,7 +185,7 @@ const Login = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full pl-10 pr-4 py-3 border border-gray-250 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all text-sm"
+                  className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all text-sm"
                   placeholder="name@company.com"
                 />
               </div>
@@ -206,12 +207,13 @@ const Login = () => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full pl-10 pr-10 py-3 border border-gray-250 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all text-sm"
+                  className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all text-sm"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

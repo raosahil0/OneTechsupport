@@ -12,10 +12,19 @@ export default function SEO({
   image = siteConfig.defaultImage,
   type = "website",
   noIndex = false,
+  publishedTime,
+  modifiedTime,
   children
 }) {
+  const hasBrandName =
+    title &&
+    (title.includes(siteConfig.name) ||
+      title.includes("S'K ONE") ||
+      title.includes("SK ONE") ||
+      title.includes("SKONE"));
+
   const finalTitle = title
-    ? title.includes(siteConfig.name) || title.includes("SKONE")
+    ? hasBrandName
       ? title
       : `${title} | ${siteConfig.name}`
     : siteConfig.name;
@@ -48,8 +57,15 @@ export default function SEO({
       <meta property="og:description" content={finalDescription} />
       <meta property="og:url" content={finalCanonical} />
       <meta property="og:image" content={finalImage} />
+      <meta property="og:image:alt" content={finalTitle} />
       <meta property="og:site_name" content={siteConfig.name} />
       <meta property="og:locale" content="en_IN" />
+      {type === "article" && publishedTime && (
+        <meta property="article:published_time" content={publishedTime} />
+      )}
+      {type === "article" && modifiedTime && (
+        <meta property="article:modified_time" content={modifiedTime} />
+      )}
 
       {/* Twitter Cards */}
       <meta name="twitter:card" content="summary_large_image" />

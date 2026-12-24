@@ -9,7 +9,7 @@ import {
 import SEO from "../components/SEO";
 import JsonLd from "../components/SEO/JsonLd";
 import { pageSeo } from "../seo/pageSeo";
-import { getOrganizationSchema } from "../seo/schemas";
+import { getFaqSchema } from "../seo/schemas";
 import SafeImage from "../components/SafeImage";
 
 // Partners logo array for infinite slider
@@ -116,7 +116,7 @@ const Home = () => {
         canonical={pageSeo.home.canonical}
         keywords={pageSeo.home.keywords}
       />
-      <JsonLd data={getOrganizationSchema()} />
+      <JsonLd data={getFaqSchema(FAQ_ITEMS)} />
 
       {/* Hero Section - Parallax Dark Gradient with Floating Blobs */}
       <section 

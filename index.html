@@ -29,7 +29,7 @@
 
   <!-- Primary Meta Tags -->
   <meta name="google-site-verification" content="SC9KL0CAbY5YK9AcIAm6OdqmdMQIiILy5ji1lTRyKRs" />
-  <meta name="author" content="SK ONE Tech Support" />
+  <meta name="author" content="S'K ONE Tech Support" />
   <!--app-head-->
 
   <!-- Schema.org JSON-LD Structured Data with Agentic & Rich Snippet Graph -->
@@ -40,13 +40,20 @@
       {
         "@type": "Organization",
         "@id": "https://skonetechsupport.com/#organization",
-        "name": "SK ONE Tech Support",
-        "alternateName": ["SKONE Tech Support", "SK ONE", "SKONE"],
+        "name": "S'K ONE Tech Support",
+        "alternateName": ["SKONE Tech Support", "SK ONE Tech Support", "SK ONE", "SKONE"],
         "url": "https://skonetechsupport.com/",
-        "logo": "https://skonetechsupport.com/logo-512x512.png",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://skonetechsupport.com/logo-512x512.png"
+        },
         "image": "https://skonetechsupport.com/og-image.png",
         "email": "skonetechsupport@gmail.com",
         "telephone": "+91-7678627526",
+        "sameAs": [
+          "https://instagram.com/thekeda.r",
+          "https://wa.me/917678627526"
+        ],
         "knowsAbout": [
           "IT Support",
           "Tech Support",
@@ -73,12 +80,23 @@
         ]
       },
       {
-        "@type": "ITService",
-        "@id": "https://skonetechsupport.com/#service",
-        "name": "Enterprise Managed IT & Software Services",
-        "provider": { "@id": "https://skonetechsupport.com/#organization" },
+        "@type": "WebSite",
+        "@id": "https://skonetechsupport.com/#website",
         "url": "https://skonetechsupport.com/",
-        "description": "24/7 IT Support, Tech Support, Remote Support & IT Backup Support (backupsupport). SLA-backed managed systems, cloud infrastructure, and custom software engineering by SK ONE Tech Support.",
+        "name": "S'K ONE Tech Support",
+        "publisher": { "@id": "https://skonetechsupport.com/#organization" },
+        "inLanguage": "en-IN"
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": "https://skonetechsupport.com/#service",
+        "name": "S'K ONE Tech Support — Enterprise Managed IT & Software Services",
+        "parentOrganization": { "@id": "https://skonetechsupport.com/#organization" },
+        "url": "https://skonetechsupport.com/",
+        "image": "https://skonetechsupport.com/og-image.png",
+        "telephone": "+91-7678627526",
+        "email": "skonetechsupport@gmail.com",
+        "description": "24/7 IT Support, Tech Support, Remote Support & IT Backup Support (backupsupport). SLA-backed managed systems, cloud infrastructure, and custom software engineering by S'K ONE Tech Support.",
         "areaServed": [
           "Gurugram",
           "Delhi",
@@ -93,19 +111,20 @@
           "Delhi NCR",
           "India"
         ],
-        "serviceType": [
-          "IT Support",
-          "Tech Support",
-          "Remote Support",
-          "Remote IT Support",
-          "IT Backup Support",
-          "Backup Support & Disaster Recovery",
-          "Managed IT Support",
-          "Cloud Infrastructure Migration",
-          "Custom Software Development",
-          "Zero-Trust Cybersecurity",
-          "IT Helpdesk & Remote Assistance"
-        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "IT Support & Software Services",
+          "itemListElement": [
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "IT Support" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Tech Support" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Remote Support" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "IT Backup Support & Disaster Recovery" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Managed IT Services" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Cloud Infrastructure Migration" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Custom Software Development" } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Zero-Trust Cybersecurity" } }
+          ]
+        },
         "priceRange": "$$"
       }
     ]
