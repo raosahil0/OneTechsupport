@@ -84,13 +84,12 @@ export const saveContact = async (contact) => {
     message: contact.message,
   };
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from("contacts")
-    .insert([payload])
-    .select();
+    .insert([payload]);
 
   _throwIfError(error);
-  return data;
+  return [payload];
 };
 
 export const getContacts = async () => {
@@ -136,13 +135,12 @@ export const saveFeedback = async (feedback) => {
     message: feedback.message,
   };
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from("feedbacks")
-    .insert([payload])
-    .select();
+    .insert([payload]);
 
   _throwIfError(error);
-  return data;
+  return [payload];
 };
 
 export const getFeedbacks = async () => {
@@ -187,13 +185,12 @@ export const saveLead = async (lead) => {
     source: lead.source || "website",
   };
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from("leads")
-    .insert([payload])
-    .select();
+    .insert([payload]);
 
   _throwIfError(error);
-  return data;
+  return [payload];
 };
 
 export const getLeads = async () => {
