@@ -43,7 +43,7 @@ const Footer = () => {
       setEmail("");
     } catch (error) {
       console.error("Failed to subscribe:", error);
-      setNewsletterMessage("Error subscribing. Please try again.");
+      setNewsletterMessage(error?.message || "Error subscribing. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

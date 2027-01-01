@@ -46,6 +46,27 @@ CREATE TABLE IF NOT EXISTS tickets (
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
+-- Ensure required columns exist on pre-existing tables
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS name text;
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS phone text;
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS "inquiryType" text DEFAULT 'general';
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS message text;
+
+ALTER TABLE feedbacks ADD COLUMN IF NOT EXISTS name text;
+ALTER TABLE feedbacks ADD COLUMN IF NOT EXISTS rating numeric;
+ALTER TABLE feedbacks ADD COLUMN IF NOT EXISTS message text;
+
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS source text DEFAULT 'website';
+
+-- Ensure anon/authenticated roles have table privileges (RLS still enforces row-level rules)
+GRANT INSERT ON TABLE contacts, feedbacks, leads TO anon, authenticated;
+GRANT SELECT ON TABLE feedbacks TO anon, authenticated;
+GRANT SELECT, DELETE ON TABLE contacts, leads TO authenticated;
+GRANT DELETE ON TABLE feedbacks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE tickets TO authenticated;
+
 -- -------------------------------------------------------------
 -- 2. Admin Helper Function (Works for Supabase Auth JWT)
 -- -------------------------------------------------------------
@@ -205,6 +226,23 @@ CREATE POLICY "Admin delete tickets"
 -- -------------------------------------------------------------
 -- 9. SECURE Policies — Storage (ticket-attachments bucket)
 -- -------------------------------------------------------------
+-- Create the private ticket-attachments bucket (2MB limit, safe MIME types)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'ticket-attachments',
+  'ticket-attachments',
+  false,
+  2097152,
+  ARRAY['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf']
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = EXCLUDED.public,
+  file_size_limit = EXCLUDED.file_size_limit,
+  allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+DROP POLICY IF EXISTS "Auth read attachments" ON storage.objects;
+DROP POLICY IF EXISTS "Auth delete attachments" ON storage.objects;
+
 -- Users can READ their own attachments; Admins can READ all ticket attachments
 CREATE POLICY "Auth read attachments"
   ON storage.objects FOR SELECT TO authenticated
@@ -240,3 +278,6 @@ CREATE POLICY "Auth delete attachments"
 CREATE POLICY "Service role manage attachments"
   ON storage.objects FOR ALL TO service_role
   USING (bucket_id = 'ticket-attachments');
+
+-- Reload PostgREST schema cache so new columns/policies take effect immediately
+NOTIFY pgrst, 'reload schema';
