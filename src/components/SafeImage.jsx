@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Monitor, Server, Shield, Cloud, Terminal, Cpu, Sparkles } from "lucide-react";
 
 /**
@@ -28,8 +28,20 @@ export default function SafeImage({
 }) {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
+  const imgRef = useRef(null);
 
   useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete) {
+      if (img.naturalWidth > 0) {
+        setLoaded(true);
+        setError(false);
+      } else {
+        setLoaded(false);
+        setError(true);
+      }
+      return;
+    }
     setLoaded(false);
     setError(false);
   }, [src]);
@@ -47,12 +59,12 @@ export default function SafeImage({
         {/* Futuristic grid background */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(37,99,235,0.25),transparent_70%)] pointer-events-none" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:1.5rem_1.5rem] pointer-events-none" />
-        
+
         {/* Glowing floating icon */}
         <div className="relative z-10 p-3.5 rounded-2xl bg-brand-blue/20 border border-brand-blue/30 backdrop-blur-md shadow-lg shadow-brand-blue/10 mb-2">
           <IconComponent className="w-7 h-7 text-blue-400" />
         </div>
-        
+
         {/* Caption */}
         <span className="relative z-10 text-[11px] font-black uppercase tracking-widest text-slate-300 text-center max-w-[80%] truncate">
           {fallbackTitle || alt || "Enterprise IT Solution"}
@@ -74,15 +86,15 @@ export default function SafeImage({
       )}
 
       <img
+        ref={imgRef}
         src={src}
         alt={alt}
         loading="lazy"
         decoding="async"
         onLoad={() => setLoaded(true)}
         onError={() => setError(true)}
-        className={`w-full h-full object-cover transition-opacity duration-500 ${
-          loaded ? "opacity-100" : "opacity-0"
-        }`}
+        className={`w-full h-full object-cover transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"
+          }`}
         {...props}
       />
     </div>
