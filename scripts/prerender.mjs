@@ -28,9 +28,13 @@ const { render } = await import(pathToFileURL(serverEntryPath).href);
 for (const route of routes) {
   const { html, head } = render(route);
 
-  const finalHtml = template
-    .replace("<!--app-head-->", head)
-    .replace("<!--app-html-->", html);
+  const hasAppHeadBlock =
+    template.includes("<!--app-head-start-->") && template.includes("<!--app-head-end-->");
+  const finalHtml = (
+    hasAppHeadBlock && head
+      ? template.replace(/<!--app-head-start-->[\s\S]*?<!--app-head-end-->/, () => head)
+      : template.replace("<!--app-head-->", () => head)
+  ).replace("<!--app-html-->", () => html);
 
   const outFile =
     route === "/"
