@@ -50,6 +50,12 @@ export default function SEO({
         }
       />
       <link rel="canonical" href={finalCanonical} />
+      {!noIndex && (
+        <>
+          <link rel="alternate" hrefLang="en-IN" href={finalCanonical} />
+          <link rel="alternate" hrefLang="x-default" href={finalCanonical} />
+        </>
+      )}
 
       {/* Open Graph / Social */}
       <meta property="og:type" content={type} />
@@ -57,6 +63,12 @@ export default function SEO({
       <meta property="og:description" content={finalDescription} />
       <meta property="og:url" content={finalCanonical} />
       <meta property="og:image" content={finalImage} />
+      {finalImage === siteConfig.defaultImage && (
+        <>
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+        </>
+      )}
       <meta property="og:image:alt" content={finalTitle} />
       <meta property="og:site_name" content={siteConfig.name} />
       <meta property="og:locale" content="en_IN" />

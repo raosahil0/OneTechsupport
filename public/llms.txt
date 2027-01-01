@@ -6,13 +6,18 @@ SK ONE Tech Support (SKONE) delivers SLA-backed enterprise IT infrastructure man
 
 ## Core Capabilities
 
-- [IT Support & Tech Support](https://skonetechsupport.com/it-support): Enterprise business IT support and tech support, corporate hardware diagnostics, workstation maintenance, and 30-minute critical response.
-- [Remote Support & Helpdesk](https://skonetechsupport.com/tech-support): Instant 24/7 remote technical support, encrypted screen share troubleshooting, business email recovery, and software glitch fixes.
-- [IT Backup Support & Disaster Recovery](https://skonetechsupport.com/managed-it-services): Full-spectrum IT backup support (backupsupport), 3-2-1 automated cloud and local backups, immutable snapshot replication, and rapid RTO/RPO disaster recovery.
-- [Managed IT Support](https://skonetechsupport.com/managed-it-services): Enterprise Cisco network setups, firewall routing, workstation provisioning, server database maintenance, and 24/7 helpdesk support.
-- [Cloud Infrastructure & Migration](https://skonetechsupport.com/services): End-to-end cloud migrations across AWS, Microsoft Azure, and Google Cloud (GCP) with Kubernetes container orchestration.
-- [Custom Software Development](https://skonetechsupport.com/services): Bespoke React, Node.js, and Python web applications, CRM/ERP platforms, mobile apps, and database engineering.
-- [Dedicated Developer Staffing](https://skonetechsupport.com/services): Pre-vetted contract software engineers and sysadmins with rapid 15-day scaling.
+- [IT Support](https://skonetechsupport.com/it-support): Enterprise business IT support, corporate hardware diagnostics, workstation maintenance, and 30-minute critical response.
+- [24/7 Tech Support & Remote Support](https://skonetechsupport.com/tech-support): Instant 24/7 remote technical support, encrypted screen share troubleshooting, business email recovery, and software glitch fixes.
+- [Managed IT Services & IT Backup Support](https://skonetechsupport.com/managed-it-services): Full-spectrum managed IT, IT backup support (backupsupport), 3-2-1 automated cloud and local backups, immutable snapshot replication, and rapid RTO/RPO disaster recovery.
+- [Network Support](https://skonetechsupport.com/network-support): Corporate network setup, Cisco router/switch configurations, firewall security, VLAN segmentation, QoS optimization, and Wi-Fi troubleshooting.
+- [Server Support & Maintenance](https://skonetechsupport.com/server-support): Dedicated server setup, Active Directory administration, Linux/Windows maintenance, database replication, and disaster recovery.
+- [Cybersecurity Services](https://skonetechsupport.com/cyber-security): Zero-Trust cybersecurity audits, endpoint threat protection, firewall intrusion prevention, phishing protection, and ISO 27001 readiness.
+- [Computer & Laptop Repair](https://skonetechsupport.com/computer-repair): Commercial desktop, workstation, and laptop repair, hardware diagnostics, SSD upgrades, OS reinstallation, and malware removal.
+- [Printer Support](https://skonetechsupport.com/printer-support): Enterprise network printer setup, spooler troubleshooting, driver deployment, scanner configuration, and on-site commercial printer maintenance.
+- [Annual Maintenance Contract (AMC)](https://skonetechsupport.com/annual-maintenance-contract): Scheduled preventative visits, unlimited breakdown support, and priority SLA resolution for corporate IT assets.
+- [App & Web Development](https://skonetechsupport.com/app-and-web-development): High-performance React, Next.js, Flutter iOS/Android development, progressive web apps, and modern UI/UX design.
+- [Custom Software Development](https://skonetechsupport.com/software-development): Bespoke ERP/CRM development, RESTful API integrations, Node.js and Python microservices, and secure database architecture.
+- [All Services Catalogue](https://skonetechsupport.com/services): Complete overview of managed IT, cloud migration, software engineering, and dedicated staffing services.
 
 ## Verified Documentation & Resources
 

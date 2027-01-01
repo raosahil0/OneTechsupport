@@ -60,6 +60,9 @@ export default function BlogPost() {
     headline: post.title,
     description: post.snippet,
     image: articleImage,
+    inLanguage: siteConfig.language,
+    articleSection: post.category,
+    keywords: post.tags?.join(", "),
     datePublished: post.date,
     dateModified: post.date,
     author: {
@@ -69,6 +72,7 @@ export default function BlogPost() {
     },
     publisher: {
       "@type": "Organization",
+      "@id": `${siteConfig.url}/#organization`,
       name: siteConfig.name,
       logo: {
         "@type": "ImageObject",

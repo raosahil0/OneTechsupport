@@ -63,11 +63,32 @@
 ## 4. Key Pages & Resource URLs
 - Home: https://skonetechsupport.com/
 - Services Catalog: https://skonetechsupport.com/services
+- IT Support: https://skonetechsupport.com/it-support
+- 24/7 Tech Support & Remote Support: https://skonetechsupport.com/tech-support
+- Managed IT Services & Backup Support: https://skonetechsupport.com/managed-it-services
+- Network Support: https://skonetechsupport.com/network-support
+- Server Support: https://skonetechsupport.com/server-support
+- Cybersecurity Services: https://skonetechsupport.com/cyber-security
+- Computer & Laptop Repair: https://skonetechsupport.com/computer-repair
+- Printer Support: https://skonetechsupport.com/printer-support
+- Annual Maintenance Contract (AMC): https://skonetechsupport.com/annual-maintenance-contract
+- App & Web Development: https://skonetechsupport.com/app-and-web-development
+- Custom Software Development: https://skonetechsupport.com/software-development
 - Project Portfolio: https://skonetechsupport.com/projects
 - Industry Solutions: https://skonetechsupport.com/about
 - Customer Reviews & Testimonials: https://skonetechsupport.com/clients
 - Tech Insights & Articles: https://skonetechsupport.com/blog
 - Interactive Assessment & Contact: https://skonetechsupport.com/contact
 - Client Portal & Ticket Dashboard: https://skonetechsupport.com/login
+- Privacy Policy: https://skonetechsupport.com/privacy-policy
+- Terms of Service: https://skonetechsupport.com/terms-of-service
 - XML Sitemap: https://skonetechsupport.com/sitemap.xml
 - LLM Agent Summary: https://skonetechsupport.com/llms.txt
+
+## 5. Featured Engineering Articles
+- Multi-Cloud Migration Strategy: https://skonetechsupport.com/blog/multi-cloud-migration-strategy
+- Combating Ransomware in the Zero Trust Era: https://skonetechsupport.com/blog/combating-ransomware-zero-trust
+- Scaling Engineering Squads (Dedicated Staffing): https://skonetechsupport.com/blog/scaling-engineering-squads-dedicated-staffing
+- Building Resilient REST APIs with React & Node.js: https://skonetechsupport.com/blog/building-resilient-rest-apis-react-node
+- ISO 27001 Compliance Roadmap: https://skonetechsupport.com/blog/iso-27001-compliance-roadmap
+- Optimizing Serverless Databases Performance: https://skonetechsupport.com/blog/optimizing-serverless-databases-performance

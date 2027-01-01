@@ -6,15 +6,26 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /dashboard
 Disallow: /login
+Disallow: /404
 Disallow: /private/
 
-# Google Search & Googlebot-Image (Explicitly authorized for favicons & logos)
+# Google Search, Bing & Googlebot-Image (Explicitly authorized for favicons & logos)
 User-agent: Googlebot
 Allow: /
 Disallow: /admin
 Disallow: /admin/
 Disallow: /dashboard
 Disallow: /login
+Disallow: /404
+Disallow: /private/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /login
+Disallow: /404
 Disallow: /private/
 
 User-agent: Googlebot-Image
@@ -29,10 +40,19 @@ Disallow: /admin/
 Disallow: /dashboard
 Disallow: /login
 
+User-agent: OAI-SearchBot
+Allow: /
+
 User-agent: ChatGPT-User
 Allow: /
 
 User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: Claude-SearchBot
 Allow: /
 
 User-agent: anthropic-ai
@@ -48,6 +68,9 @@ User-agent: Applebot-Extended
 Allow: /
 
 User-agent: Amazonbot
+Allow: /
+
+User-agent: DuckAssistBot
 Allow: /
 
 User-agent: cohere-ai
