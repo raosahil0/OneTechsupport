@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Menu, X, ArrowRight, User } from "lucide-react";
 import logoWebp from "../assets/logo.webp";
 import logoPng from "../assets/logo.png";
@@ -7,8 +7,9 @@ import logoPng from "../assets/logo.png";
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [currentUser, setCurrentUser] = useState(null);
+  const progressBarRef = useRef(null);
+  const lastAuthStateRef = useRef(null);
 
   const location = useLocation();
 
@@ -18,24 +19,37 @@ const Header = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 15) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+    let ticking = false;
 
-      // Calculate scroll progress percentage
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScroll > 0) {
-        setScrollProgress((window.scrollY / totalScroll) * 100);
-      } else {
-        setScrollProgress(0);
+    const updateScrollUI = () => {
+      const y = window.scrollY;
+      setIsScrolled((prev) => {
+        const next = y > 15;
+        return prev === next ? prev : next;
+      });
+
+      if (progressBarRef.current) {
+        const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = totalScroll > 0 ? Math.min(1, Math.max(0, y / totalScroll)) : 0;
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+      ticking = false;
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateScrollUI);
       }
     };
 
+    updateScrollUI();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -45,17 +59,31 @@ const Header = () => {
         const hasSession = Object.keys(localStorage).some(
           (k) => k.includes("auth-token") || k.includes("supabase")
         );
-        if (hasSession) {
-          const { getCurrentClient } = await import("../services/databaseService");
-          const user = await getCurrentClient();
-          setCurrentUser(user);
+        if (!hasSession) {
+          if (lastAuthStateRef.current !== false) {
+            lastAuthStateRef.current = false;
+            setCurrentUser(null);
+          }
+          return;
         }
+        // Avoid redundant network calls on every navigation when session state hasn't changed
+        const isAuthRoute =
+          location.pathname === "/login" ||
+          location.pathname === "/dashboard" ||
+          location.pathname === "/admin";
+        if (lastAuthStateRef.current === true && !isAuthRoute) {
+          return;
+        }
+        const { getCurrentClient } = await import("../services/databaseService");
+        const user = await getCurrentClient();
+        lastAuthStateRef.current = Boolean(user);
+        setCurrentUser(user);
       } catch (err) {
         console.error("Auth check failed:", err);
       }
     };
     checkUser();
-  }, [location]);
+  }, [location.pathname]);
 
   const navLinkClass = ({ isActive }) =>
     `text-sm font-semibold transition-all relative py-1.5 ${
@@ -72,10 +100,11 @@ const Header = () => {
           : "bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200/70 py-4.5"
       }`}
     >
-      {/* Scroll Progress Bar */}
-      <div 
-        className="absolute top-0 left-0 h-1 transition-all duration-100 ease-out z-50 bg-brand-blue"
-        style={{ width: `${scrollProgress}%` }}
+      {/* GPU-accelerated Scroll Progress Bar (zero React re-renders on scroll) */}
+      <div
+        ref={progressBarRef}
+        className="absolute top-0 left-0 right-0 h-1 z-50 bg-brand-blue origin-left will-change-transform"
+        style={{ transform: "scaleX(0)" }}
       />
 
       <div className="w-full max-w-[98%] 2xl:max-w-[1750px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 flex justify-between items-center">
